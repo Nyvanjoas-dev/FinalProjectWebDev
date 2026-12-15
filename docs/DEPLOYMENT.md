@@ -1,4 +1,4 @@
-# Déploiement Render — EMFBAI API
+# Déploiement Render — EMFBAI (API + frontend)
 
 Check-list courte pour terminer le déploiement depuis le compte Render. Le code est déjà poussé sur la branche `backend`.
 
@@ -6,10 +6,14 @@ Check-list courte pour terminer le déploiement depuis le compte Render. Le code
 
 1. Render Dashboard → **New** → **Blueprint**.
 2. Sélectionner le dépôt `Nyvanjoas-dev/FinalProjectWebDev`, branche **`backend`**.
-3. Render lit `render.yaml` à la racine : service web `emfbai-api` + base `emfbai-db`.
-4. Build lancé automatiquement : `npm ci && npm run build && npm run prisma:deploy`.
-   - Le build génère le client Prisma puis applique les 4 migrations. Aucune donnée de test n'est chargée.
+3. Render lit `render.yaml` à la racine : API `emfbai-api` + site statique `emfbai-web` + base `emfbai-db`.
+4. Builds lancés automatiquement :
+   - API : `npm ci && npm run build && npm run prisma:deploy` (client Prisma + 4 migrations, aucune donnée de test).
+   - Frontend : `npm ci && npm run build`, publié depuis `dist`, avec rewrite SPA vers `index.html`.
    - Le premier démarrage du plan gratuit peut prendre 1 à 2 minutes.
+5. Noter les URL réelles affichées par Render (si un suffixe est ajouté aux noms, utiliser les URL affichées) :
+   - API : `https://emfbai-api.onrender.com`
+   - Frontend : `https://emfbai-web.onrender.com`
 
 ## 2. Variables à renseigner
 
@@ -19,7 +23,7 @@ Dans l'onglet **Environment** du service `emfbai-api` :
 
 | Variable | Valeur | Remarque |
 | --- | --- | --- |
-| `CLIENT_URL` | URL exacte du frontend (ex. `https://emfbai-front.onrender.com`) | Doit correspondre exactement à l'origine du navigateur (CORS), sans slash final. |
+| `CLIENT_URL` | `https://emfbai-web.onrender.com` | URL exacte du frontend (CORS), sans slash final. |
 | `APP_URL` | URL HTTPS publique du frontend | **Obligatoire en HTTPS** : le service refuse de démarrer sinon. Sert à construire les liens de réinitialisation. |
 | `SMTP_HOST` | ex. `smtp.gmail.com` | **Obligatoire en production**, sinon le service refuse de démarrer. |
 | `SMTP_PORT` | `587` | Déjà renseigné par le blueprint. |
@@ -29,6 +33,14 @@ Dans l'onglet **Environment** du service `emfbai-api` :
 | `MAIL_FROM` | `EMFBAI <no-reply@ton-domaine>` | |
 
 `DATABASE_URL` est injectée automatiquement depuis `emfbai-db`, et `JWT_SECRET` est généré automatiquement par Render. Ne pas les modifier.
+
+Dans l'onglet **Environment** du site statique `emfbai-web` :
+
+| Variable | Valeur | Remarque |
+| --- | --- | --- |
+| `VITE_API_URL` | `https://emfbai-api.onrender.com/api` | Variable lue au build Vite : relancer un déploiement du frontend après modification. |
+
+Sans `VITE_API_URL`, le frontend reste en mode démo autonome.
 
 ## 3. Vérifications
 
