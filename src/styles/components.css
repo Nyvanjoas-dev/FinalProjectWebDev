@@ -885,57 +885,6 @@
   outline-offset: 2px;
 }
 
-/* Optional local photo preview (seller item form) */
-.image-field {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.image-field-preview {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 150px;
-  height: 112px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--placeholder-bg);
-}
-
-.image-field-preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.image-field-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  color: var(--gray);
-  font-size: 0.7rem;
-  text-align: center;
-}
-
-.image-field-controls {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 220px;
-}
-
-.image-field-input {
-  height: auto;
-  padding: 7px 10px;
-  font-size: 0.78rem;
-}
-
 .rating-fieldset {
   display: flex;
   flex-direction: column;

@@ -255,12 +255,6 @@ export default function ExplorePage() {
         </aside>
 
         <section className="explore-results" aria-label="Search results">
-          <div className="results-bar">
-            <p>
-              <strong>{results.length}</strong> {results.length === 1 ? 'item' : 'items'} found
-            </p>
-          </div>
-
           {results.length > 0 ? (
             <div className="item-grid explore-grid">
               {results.map((item) => (

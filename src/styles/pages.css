@@ -97,20 +97,6 @@
   color: var(--text-muted);
 }
 
-.results-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
-  color: var(--text-muted);
-  font-size: 0.8rem;
-}
-
-.results-bar strong {
-  color: var(--ink);
-}
-
 .explore-grid {
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
 }

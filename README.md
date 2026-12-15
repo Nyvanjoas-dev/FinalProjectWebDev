@@ -20,8 +20,9 @@ EMFBAI is a peer-to-peer marketplace for objects and services. Members can publi
 - Plain CSS
 - Lucide icons
 - Oswald and Montserrat fonts
+- Express and PostgreSQL with Prisma for the API
 
-The current version keeps its data locally in the browser.
+The browser version keeps its data locally. The backend API is available in `server/` with its own setup and deployment instructions.
 
 ## Run locally
 
@@ -29,6 +30,10 @@ The current version keeps its data locally in the browser.
 npm install
 npm run dev
 ```
+
+## Backend API
+
+See `server/README.md` for PostgreSQL, environment variables, migrations, tests and Render deployment.
 
 ## Test accounts
 
@@ -51,4 +56,9 @@ src/
   data/         Local data
   styles/       CSS styles
   utils/        Helpers and constants
+server/
+  src/          API routes, controllers and middleware
+  prisma/       Database schema, migrations and seed
+  tests/        API integration tests
+render.yaml    Render deployment blueprint
 ```

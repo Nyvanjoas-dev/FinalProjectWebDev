@@ -4,12 +4,7 @@ import { Flag, LifeBuoy, Package, UserRound } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ITEM_REPORT_REASONS, USER_REPORT_REASONS } from '../utils/constants';
 import { classNames, formatDate, formatDateTime, formatPrice } from '../utils/format';
-import {
-  describeReportTarget,
-  getCategory,
-  getItemLocation,
-  getUserById,
-} from '../utils/marketplace';
+import { describeReportTarget, getCategory, getUserById } from '../utils/marketplace';
 import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
 import Avatar from '../components/Avatar';
@@ -43,7 +38,7 @@ export default function ReportPage() {
   }, [paramType, paramId]);
 
   const itemTargets = data.items.filter(
-    (item) => item.status !== 'REMOVED' && item.sellerId !== currentUser.id,
+    (item) => item.status !== 'UNAVAILABLE' && item.sellerId !== currentUser.id,
   );
   const userTargets = data.users.filter(
     (user) => user.id !== currentUser.id && user.role !== 'ADMIN',
@@ -178,7 +173,7 @@ export default function ReportPage() {
                   ? itemTargets.map((item) => (
                       <option key={item.id} value={item.id}>
                         {item.title} — by {getUserById(data, item.sellerId)?.firstName} (
-                        {item.status === 'ACTIVE' ? 'Active' : item.status === 'SOLD' ? 'Sold' : 'Unavailable'})
+                        {item.status === 'ACTIVE' ? 'For sale' : item.status === 'SOLD' ? 'Sold' : 'Unavailable'})
                       </option>
                     ))
                   : userTargets.map((user) => (
@@ -204,7 +199,7 @@ export default function ReportPage() {
                 <div>
                   <strong>{selectedItem.title}</strong>
                   <p className="muted">
-                    {formatPrice(selectedItem)} · {getItemLocation(selectedItem)} · Seller:{' '}
+                    {formatPrice(selectedItem)} · Seller:{' '}
                     {getUserById(data, selectedItem.sellerId)?.firstName}
                   </p>
                 </div>
@@ -222,7 +217,10 @@ export default function ReportPage() {
                     Member since {formatDate(selectedUser.joinedAt)}
                   </p>
                 </div>
-                <StatusBadge value={selectedUser.status} />
+                <StatusBadge
+                  value={selectedUser.status}
+                  label={selectedUser.status === 'ACTIVE' ? 'Active' : undefined}
+                />
               </div>
             )}
 

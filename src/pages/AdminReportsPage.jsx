@@ -42,7 +42,7 @@ function TargetSummary({ data, report }) {
         <div className="report-target-text">
           <strong>{item.title}</strong>
           <span className="muted">
-            {formatPrice(item)} · {item.city}, {item.neighborhood}
+            {formatPrice(item)}
           </span>
           <span className="muted">
             Seller: {seller?.firstName || '—'} ({seller?.email || 'no email'})
@@ -69,7 +69,10 @@ function TargetSummary({ data, report }) {
           </span>
           <span className="report-target-badges">
             <StatusBadge value={user.role} />
-            <StatusBadge value={user.status} />
+            <StatusBadge
+              value={user.status}
+              label={user.status === 'ACTIVE' ? 'Active' : undefined}
+            />
             {application && (
               <StatusBadge
                 value={application.status}
@@ -121,7 +124,7 @@ function buildActions(data, report) {
   if (report.targetType === 'ITEM') {
     const item = data.items.find((item) => item.id === report.targetId);
     subject = item ? getUserById(data, item.sellerId) : null;
-    if (item && item.status !== 'REMOVED') {
+    if (item && item.status === 'ACTIVE') {
       actions.push({ id: 'REMOVE_ITEM', label: 'Remove item', tone: 'danger' });
     }
   } else if (report.targetType === 'USER') {

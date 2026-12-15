@@ -20,10 +20,6 @@ export function getCategory(data, categoryId) {
   return data.categories.find((category) => category.id === categoryId) || null;
 }
 
-export function getItemLocation(item) {
-  return [item.city, item.neighborhood].filter(Boolean).join(', ');
-}
-
 export function getItemSeller(data, item) {
   return getUserById(data, item.sellerId);
 }

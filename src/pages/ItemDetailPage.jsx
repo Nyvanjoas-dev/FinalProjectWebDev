@@ -7,18 +7,12 @@ import {
   Clock,
   Flag,
   Info,
-  MapPin,
   MessageSquare,
   Search,
   Tag,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import {
-  getCategory,
-  getItemLocation,
-  getReviewSummary,
-  getUserById,
-} from '../utils/marketplace';
+import { getCategory, getReviewSummary, getUserById } from '../utils/marketplace';
 import { classNames, formatDate, formatPrice } from '../utils/format';
 import ItemImagePlaceholder from '../components/ItemImagePlaceholder';
 import ItemCard from '../components/ItemCard';
@@ -91,15 +85,15 @@ export default function ItemDetailPage() {
   const imageCount = Math.max(1, item.imageCount || 1);
   const activePhoto = Math.min(photoIndex, imageCount - 1);
 
-  // Inactive and removed items are hidden from the public.
-  if (['INACTIVE', 'REMOVED'].includes(item.status) && !isPrivilegedViewer) {
+  // Unavailable items are hidden from the public.
+  if (item.status === 'UNAVAILABLE' && !isPrivilegedViewer) {
     return (
       <div className="container page-section">
         <div className="card">
           <EmptyState
             icon={Search}
             title="This item is no longer available"
-            description="It may have been sold, deactivated by the seller or removed. Explore other items on EMFBAI."
+            description="It may have been deactivated by the seller or made unavailable by EMFBAI. Explore other items on EMFBAI."
             action={
               <Link to="/explore" className="btn btn-primary">
                 Explore items
@@ -167,8 +161,9 @@ export default function ItemDetailPage() {
         <div className="info-box info-box-inline status-banner">
           <Info size={17} aria-hidden="true" />
           <span>
-            You are viewing this item as {isAdmin ? 'an administrator' : 'the seller'}. Public
-            visitors only see active items. Current status: <StatusBadge value={item.status} />
+            You are viewing this item as {isAdmin ? 'an administrator' : 'the seller'}. Visitors
+            cannot open unavailable items, and only items for sale appear in Explore. Current status:{' '}
+            <StatusBadge value={item.status} />
           </span>
         </div>
       )}
@@ -184,10 +179,6 @@ export default function ItemDetailPage() {
         </div>
         <h1>{item.title}</h1>
         <div className="item-header-meta">
-          <span className="meta-item">
-            <MapPin size={15} aria-hidden="true" />
-            {getItemLocation(item)}
-          </span>
           <span className="meta-item">
             <Clock size={15} aria-hidden="true" />
             Published {formatDate(item.createdAt)}
@@ -314,12 +305,14 @@ export default function ItemDetailPage() {
               </Link>
             )}
 
-            {['INACTIVE', 'REMOVED'].includes(item.status) && isPrivilegedViewer && (
+            {item.status === 'UNAVAILABLE' && isPrivilegedViewer && (
               <div className="owner-box">
                 <p>
-                  {item.status === 'REMOVED'
-                    ? 'This item was removed by EMFBAI moderation. It is not visible to the public.'
-                    : 'This item is deactivated and hidden from Explore. Reactivate it from your seller dashboard.'}
+                  {isAdmin
+                    ? 'This item is unavailable and hidden from Explore.'
+                    : item.moderatedAt
+                      ? 'This item was made unavailable by EMFBAI moderation. Contact support if you have questions.'
+                      : 'This item is unavailable. Reactivate it from your seller dashboard.'}
                 </p>
                 <Link
                   to={isAdmin ? '/admin/items' : '/seller'}
@@ -398,7 +391,7 @@ export default function ItemDetailPage() {
         <div className="item-info">
           <section className="card content-card">
             <h2 className="card-section-title">Description</h2>
-            <p className="description-text">{item.description}</p>
+            <p className="description-text">{item.description || 'No description provided.'}</p>
           </section>
 
           <section className="card content-card">
@@ -425,10 +418,6 @@ export default function ItemDetailPage() {
                   <dd>{PRICING_LABELS[item.priceType]}</dd>
                 </div>
               )}
-              <div>
-                <dt>Location</dt>
-                <dd>{getItemLocation(item)}</dd>
-              </div>
               <div>
                 <dt>Published</dt>
                 <dd>{formatDate(item.createdAt)}</dd>

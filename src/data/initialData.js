@@ -102,7 +102,7 @@ const categories = [
 
 // ----------------------------------------------------------------------------
 // ITEMS — one unified collection for OBJECT and SERVICE items.
-// status: ACTIVE | SOLD | INACTIVE (deactivated by seller) | REMOVED (by admin)
+// status: ACTIVE | SOLD | UNAVAILABLE
 // priceType: FIXED | HOURLY | QUOTE   (OBJECT items always use FIXED)
 // condition: NEW | USED for objects, null for services
 // imageCount controls the number of neutral placeholders.
@@ -111,55 +111,55 @@ const items = [
   {
     id: 'l-iphone13', title: 'iPhone 13 128GB — Midnight', type: 'OBJECT',
     categoryId: 'cat-technology', price: 420, priceType: 'FIXED', condition: 'USED',
-    city: 'Beirut', neighborhood: 'Hamra', sellerId: 'u-karim', status: 'ACTIVE',
+    sellerId: 'u-karim', status: 'ACTIVE',
     featured: true, imageCount: 3, createdAt: daysAgo(2, 3),
     description:
-      'Good condition iPhone 13 with 87% battery health. There is a small scratch on the back, the screen is flawless. Comes with a charging cable and a clear case. Meet in Hamra to inspect it before buying.',
+      'Good condition iPhone 13 with 87% battery health. There is a small scratch on the back, the screen is flawless. Comes with a charging cable and a clear case.',
   },
   {
     id: 'l-macbook', title: 'MacBook Air M1 (2020) 8GB / 256GB', type: 'OBJECT',
     categoryId: 'cat-technology', price: 650, priceType: 'FIXED', condition: 'USED',
-    city: 'Beirut', neighborhood: 'Hamra', sellerId: 'u-karim', status: 'ACTIVE',
+    sellerId: 'u-karim', status: 'ACTIVE',
     featured: false, imageCount: 3, createdAt: daysAgo(6),
     description:
-      'MacBook Air M1 in very good condition, 112 battery cycles and 91% capacity. Used for university work only. Includes the original charger and box. Happy to demo it before you decide.',
+      '',
   },
   {
     id: 'l-headphones', title: 'Sony WH-1000XM4 Headphones', type: 'OBJECT',
     categoryId: 'cat-technology', price: 180, priceType: 'FIXED', condition: 'USED',
-    city: 'Beirut', neighborhood: 'Hamra', sellerId: 'u-karim', status: 'SOLD',
+    sellerId: 'u-karim', status: 'SOLD',
     featured: false, imageCount: 3, createdAt: daysAgo(18),
     description:
-      'Noise-cancelling over-ear headphones with about 25 hours of battery life per charge. Includes the original case and cable. Sold after a completed exchange through EMFBAI.',
+      'Great headphones, battery still lasts about a day. Case included.',
   },
   {
     id: 'l-speaker', title: 'JBL Flip 5 Bluetooth Speaker', type: 'OBJECT',
     categoryId: 'cat-technology', price: 55, priceType: 'FIXED', condition: 'USED',
-    city: 'Beirut', neighborhood: 'Hamra', sellerId: 'u-karim', status: 'INACTIVE',
+    sellerId: 'u-karim', status: 'UNAVAILABLE',
     featured: false, imageCount: 3, createdAt: daysAgo(25),
     description:
-      'Portable waterproof Bluetooth speaker with strong sound for its size. Some cosmetic wear on the sides. Temporarily deactivated while the seller is away.',
+      '',
   },
   {
     id: 'l-jacket', title: "Levi's Denim Jacket — Size M", type: 'OBJECT',
     categoryId: 'cat-others', price: 35, priceType: 'FIXED', condition: 'USED',
-    city: 'Beirut', neighborhood: 'Mar Mikhael', sellerId: 'u-layla', status: 'ACTIVE',
+    sellerId: 'u-layla', status: 'ACTIVE',
     featured: false, imageCount: 3, createdAt: daysAgo(4),
     description:
-      'Classic mid-blue denim jacket, size M, worn a handful of times. No stains or tears. A relaxed fit that works well for spring and autumn evenings.',
+      'Barely worn, no stains. Size M.',
   },
   {
     id: 'l-coat', title: 'Wool Blend Winter Coat — Size L', type: 'OBJECT',
     categoryId: 'cat-others', price: 48, priceType: 'FIXED', condition: 'USED',
-    city: 'Jounieh', neighborhood: 'Sarba', sellerId: 'u-omar', status: 'ACTIVE',
+    sellerId: 'u-omar', status: 'ACTIVE',
     featured: false, imageCount: 3, createdAt: daysAgo(9),
     description:
-      'Warm charcoal wool blend coat, size L, dry-cleaned and ready to wear. Two side pockets and a removable scarf. Only used for one winter season.',
+      '',
   },
   {
     id: 'l-coffee-table', title: 'Solid Oak Coffee Table', type: 'OBJECT',
     categoryId: 'cat-furniture', price: 140, priceType: 'FIXED', condition: 'USED',
-    city: 'Jounieh', neighborhood: 'Sarba', sellerId: 'u-omar', status: 'ACTIVE',
+    sellerId: 'u-omar', status: 'ACTIVE',
     featured: true, imageCount: 3, createdAt: daysAgo(3, 5),
     description:
       'Solid oak coffee table, 110 cm by 60 cm, about eight years old but well maintained. There is one small mark on the lower shelf. Sturdy and heavy — you will need a car or van to pick it up.',
@@ -167,48 +167,48 @@ const items = [
   {
     id: 'l-desk', title: 'IKEA Study Desk with Drawer', type: 'OBJECT',
     categoryId: 'cat-furniture', price: 65, priceType: 'FIXED', condition: 'USED',
-    city: 'Jounieh', neighborhood: 'Sarba', sellerId: 'u-omar', status: 'ACTIVE',
+    sellerId: 'u-omar', status: 'ACTIVE',
     featured: false, imageCount: 3, createdAt: daysAgo(7),
     description:
-      'White study desk, 120 cm wide, with one deep drawer and a cable outlet. Easy to disassemble for transport. A few light scratches on the top surface.',
+      'Easy to take apart. A few scratches on top.',
   },
   {
     id: 'l-chair', title: 'Ergonomic Mesh Office Chair', type: 'OBJECT',
     categoryId: 'cat-furniture', price: 85, priceType: 'FIXED', condition: 'USED',
-    city: 'Jounieh', neighborhood: 'Sarba', sellerId: 'u-omar', status: 'ACTIVE',
+    sellerId: 'u-omar', status: 'ACTIVE',
     featured: false, imageCount: 3, createdAt: daysAgo(12),
     description:
-      'Adjustable mesh office chair with lumbar support and five-point base. Wheels roll smoothly. Ideal for long study or work sessions at home.',
+      '',
   },
   {
     id: 'l-books', title: 'Introduction to Algorithms & Clean Code Bundle', type: 'OBJECT',
     categoryId: 'cat-literature', price: 28, priceType: 'FIXED', condition: 'USED',
-    city: 'Tripoli', neighborhood: 'Mina', sellerId: 'u-rami', status: 'ACTIVE',
+    sellerId: 'u-rami', status: 'ACTIVE',
     featured: false, imageCount: 3, createdAt: daysAgo(5),
     description:
-      'Two computer science favourites: Introduction to Algorithms (CLRS, 3rd edition) and Clean Code by Robert C. Martin. Some highlighting in the first few chapters, otherwise good condition.',
+      'Two books, some highlighting but in good shape.',
   },
   {
     id: 'l-keyboard', title: 'Keychron K2 Mechanical Keyboard (New)', type: 'OBJECT',
     categoryId: 'cat-technology', price: 75, priceType: 'FIXED', condition: 'NEW',
-    city: 'Tripoli', neighborhood: 'Mina', sellerId: 'u-rami', status: 'ACTIVE',
+    sellerId: 'u-rami', status: 'ACTIVE',
     featured: false, imageCount: 3, createdAt: daysAgo(11),
     description:
-      'Brand new compact 75% mechanical keyboard with brown switches, white backlight and both Mac and Windows keycaps. Unopened box, received as a gift but I already own one.',
+      'Sealed, bought two by mistake.',
   },
   {
     id: 'l-handbag', title: 'Designer Replica Handbag', type: 'OBJECT',
     categoryId: 'cat-others', price: 60, priceType: 'FIXED', condition: 'NEW',
-    city: 'Beirut', neighborhood: 'Achrafieh', sellerId: 'u-hiba', status: 'REMOVED',
+    sellerId: 'u-hiba', status: 'UNAVAILABLE', moderatedAt: daysAgo(16),
     featured: false, imageCount: 3, createdAt: daysAgo(17),
     description:
-      'A replica of a luxury handbag, never used. Removed by EMFBAI moderation after a report because replica items are not allowed.',
+      '',
   },
   // ---------------------------- SERVICES ----------------------------
   {
     id: 'l-logo', title: 'Logo & Brand Identity Design', type: 'SERVICE',
     categoryId: 'cat-services', price: 120, priceType: 'FIXED', condition: null,
-    city: 'Beirut', neighborhood: 'Mar Mikhael', sellerId: 'u-layla', status: 'ACTIVE',
+    sellerId: 'u-layla', status: 'ACTIVE',
     featured: true, imageCount: 3, createdAt: daysAgo(1, 6),
     description:
       'A complete starter identity for small businesses: two logo concepts, two revision rounds, colour palette, typography choices and final files (PNG, SVG and PDF). Typical delivery time is one week.',
@@ -216,72 +216,101 @@ const items = [
   {
     id: 'l-social', title: 'Social Media Post Pack (10 Posts)', type: 'SERVICE',
     categoryId: 'cat-services', price: 90, priceType: 'FIXED', condition: null,
-    city: 'Beirut', neighborhood: 'Mar Mikhael', sellerId: 'u-layla', status: 'ACTIVE',
+    sellerId: 'u-layla', status: 'ACTIVE',
     featured: false, imageCount: 3, createdAt: daysAgo(8),
     description:
-      'Ten custom-designed square posts for Instagram or Facebook, matched to your brand colours. Includes one round of edits. You provide the text and images, I handle the layout.',
+      '',
   },
   {
     id: 'l-photography', title: 'Event & Portrait Photography', type: 'SERVICE',
     categoryId: 'cat-services', price: 35, priceType: 'HOURLY', condition: null,
-    city: 'Beirut', neighborhood: 'Mar Mikhael', sellerId: 'u-layla', status: 'ACTIVE',
+    sellerId: 'u-layla', status: 'ACTIVE',
     featured: true, imageCount: 3, createdAt: daysAgo(3, 1),
     description:
-      'Hourly photography for birthdays, graduations, small events and personal portraits. Price includes shooting time and basic colour retouching. Travel within Beirut is free; outside Beirut we can agree on transport costs.',
+      'Hourly rate, basic retouching included.',
   },
   {
     id: 'l-product-photo', title: 'Product Photo Shoot for Online Shops', type: 'SERVICE',
     categoryId: 'cat-services', price: null, priceType: 'QUOTE', condition: null,
-    city: 'Beirut', neighborhood: 'Mar Mikhael', sellerId: 'u-layla', status: 'SOLD',
+    sellerId: 'u-layla', status: 'SOLD',
     featured: false, imageCount: 3, createdAt: daysAgo(23),
     description:
-      'Half-day studio-style photo session for small online shops. Price depends on the number of products and retouching needed — send a message with your product list for a quote.',
+      '',
   },
   {
     id: 'l-webapp', title: 'Custom Web Application Development', type: 'SERVICE',
     categoryId: 'cat-services', price: 30, priceType: 'HOURLY', condition: null,
-    city: 'Tripoli', neighborhood: 'Mina', sellerId: 'u-rami', status: 'ACTIVE',
+    sellerId: 'u-rami', status: 'ACTIVE',
     featured: true, imageCount: 3, createdAt: daysAgo(2, 8),
     description:
-      'Full-stack web applications built with React and Node.js, from small landing pages to dashboards with authentication. Billed hourly; the scope and estimated hours are agreed in writing before any work starts.',
+      'React and Node.js projects. Hourly, scope agreed first.',
   },
   {
     id: 'l-react-tutoring', title: 'React Tutoring for Beginners', type: 'SERVICE',
     categoryId: 'cat-services', price: 15, priceType: 'HOURLY', condition: null,
-    city: 'Tripoli', neighborhood: 'Mina', sellerId: 'u-rami', status: 'ACTIVE',
+    sellerId: 'u-rami', status: 'ACTIVE',
     featured: false, imageCount: 3, createdAt: daysAgo(10),
     description:
-      'One-on-one online or in-person sessions covering components, props, state, hooks and routing. We can work on your own university project. Sessions are 60 to 90 minutes and include small exercises.',
+      '',
   },
   {
     id: 'l-math-tutoring', title: 'Mathematics Tutoring — Grade 10 to 12', type: 'SERVICE',
     categoryId: 'cat-services', price: 18, priceType: 'HOURLY', condition: null,
-    city: 'Jounieh', neighborhood: 'Sarba', sellerId: 'u-omar', status: 'ACTIVE',
+    sellerId: 'u-omar', status: 'ACTIVE',
     featured: false, imageCount: 3, createdAt: daysAgo(13),
     description:
-      'Patient tutoring for algebra, calculus and exam preparation. Sessions can take place at a public library in Jounieh or online. I bring practice problems and we track progress together.',
+      'Algebra and calculus, online.',
   },
   {
     id: 'l-laptop-repair', title: 'Laptop Diagnostics & Repair', type: 'SERVICE',
     categoryId: 'cat-services', price: null, priceType: 'QUOTE', condition: null,
-    city: 'Beirut', neighborhood: 'Hamra', sellerId: 'u-karim', status: 'ACTIVE',
+    sellerId: 'u-karim', status: 'ACTIVE',
     featured: false, imageCount: 3, createdAt: daysAgo(14),
     description:
-      'Diagnostics for slow laptops, overheating, broken screens and charging problems. Send the model and a short description of the issue for a quote. Parts are charged separately and only replaced after you approve.',
+      '',
   },
   {
     id: 'l-assignment', title: 'University Assignment Writing Service', type: 'SERVICE',
     categoryId: 'cat-services', price: 45, priceType: 'FIXED', condition: null,
-    city: 'Beirut', neighborhood: 'Achrafieh', sellerId: 'u-zeina', status: 'ACTIVE',
+    sellerId: 'u-zeina', status: 'ACTIVE',
     featured: false, imageCount: 3, createdAt: daysAgo(2, 10),
     description:
-      'Get your university essays and assignments written for you by an experienced graduate. Original work, fast turnaround, confidential service. Currently under review by EMFBAI moderators after a user report.',
+      '',
   },
+  {
+    id: 'l-lenovo-loq', title: 'Lenovo LOQ 15', type: 'OBJECT',
+    categoryId: 'cat-technology', price: 850, priceType: 'FIXED', condition: 'USED',
+    sellerId: 'u-karim', status: 'ACTIVE',
+    featured: false, imageCount: 3, createdAt: daysAgo(1, 2),
+    description: 'Good condition, always used with a cooling pad. Charger included.',
+  },
+  {
+    id: 'l-razer-viper', title: 'Razer Viper V3 Pro SE', type: 'OBJECT',
+    categoryId: 'cat-technology', price: 160, priceType: 'FIXED', condition: 'NEW',
+    sellerId: 'u-rami', status: 'ACTIVE',
+    featured: false, imageCount: 3, createdAt: daysAgo(2, 1),
+    description: 'Brand new, sealed. Bought two by mistake.',
+  },
+  {
+    id: 'l-valorant-coach', title: 'Valorant Coach', type: 'SERVICE',
+    categoryId: 'cat-services', price: 20, priceType: 'HOURLY', condition: null,
+    sellerId: 'u-rami', status: 'ACTIVE',
+    featured: false, imageCount: 3, createdAt: daysAgo(3, 2),
+    description: '1 hour sessions. Diamond rank and above, VOD reviews available.',
+  },
+  {
+    id: 'l-lol-coach', title: 'League of Legends Coach', type: 'SERVICE',
+    categoryId: 'cat-services', price: 18, priceType: 'HOURLY', condition: null,
+    sellerId: 'u-rami', status: 'ACTIVE',
+    featured: false, imageCount: 3, createdAt: daysAgo(4, 1),
+    description: 'ADC and support coaching. EUW or MENA.',
+  },
+
 ];
 
 // ----------------------------------------------------------------------------
 // CONVERSATIONS & MESSAGES
-// A item can have several conversations with different buyers; each
+// An item can have several conversations with different buyers; each
 // (item, buyer) pair shares one conversation. readBy lists user ids who have
 // seen a message — unread badges are derived from it.
 // ----------------------------------------------------------------------------
@@ -426,7 +455,7 @@ const reports = [
     reason: 'Prohibited item or service',
     details: 'The item openly describes the bag as a designer replica.',
     status: 'RESOLVED', createdAt: daysAgo(16), resolvedBy: 'u-admin', resolvedAt: daysAgo(15),
-    resolution: 'Item removed for violating the prohibited items policy. Seller account suspended.',
+    resolution: 'Item made unavailable for violating the prohibited items policy. Seller account suspended.',
   },
   {
     id: 'rp-4', reporterId: 'u-jad', targetType: 'ITEM', targetId: 'l-coffee-table',

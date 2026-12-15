@@ -29,11 +29,7 @@ function prepareItemFields(data, values) {
 
   const title = (values.title || '').trim();
   const description = (values.description || '').trim();
-  const neighborhood = (values.neighborhood || '').trim();
   if (title.length < 5) return { error: 'The title must be at least 5 characters long.' };
-  if (description.length < 20) return { error: 'The description must be at least 20 characters long.' };
-  if (!values.city) return { error: 'Please choose a city.' };
-  if (!neighborhood) return { error: 'Please enter a neighborhood.' };
 
   const category = data.categories.find(
     (item) =>
@@ -72,8 +68,6 @@ function prepareItemFields(data, values) {
       price,
       priceType,
       condition,
-      city: values.city,
-      neighborhood,
     },
   };
 }
@@ -234,6 +228,7 @@ export function AppProvider({ children }) {
       ...prepared.fields,
       sellerId: currentUser.id,
       status: 'ACTIVE',
+      moderatedAt: null,
       featured: false,
       imageCount: 3,
       createdAt: nowIso(),
@@ -248,8 +243,8 @@ export function AppProvider({ children }) {
     if (!currentUser || currentUser.role !== 'SELLER' || item.sellerId !== currentUser.id) {
       return fail('You can only edit your own items.');
     }
-    if (item.status === 'SOLD' || item.status === 'REMOVED') {
-      return fail('Sold or removed items can no longer be edited.');
+    if (item.status === 'SOLD') {
+      return fail('Sold items can no longer be edited.');
     }
     const prepared = prepareItemFields(data, values);
     if (prepared.error) return fail(prepared.error);
@@ -263,19 +258,22 @@ export function AppProvider({ children }) {
     return { ok: true };
   };
 
-  /** Seller status changes: ACTIVE -> INACTIVE | SOLD, INACTIVE -> ACTIVE. */
+  /** Seller status changes: ACTIVE -> UNAVAILABLE | SOLD, UNAVAILABLE -> ACTIVE. */
   const setItemStatus = (itemId, status) => {
     const item = data.items.find((item) => item.id === itemId);
     if (!item) return fail('Item not found.');
     if (!currentUser || currentUser.role !== 'SELLER' || item.sellerId !== currentUser.id) {
       return fail('You can only manage your own items.');
     }
-    if (item.status === 'REMOVED') {
-      return fail('This item was removed by EMFBAI moderation and cannot be changed.');
+    if (item.status === 'SOLD') {
+      return fail('Sold items cannot be deactivated or reactivated.');
+    }
+    if (item.moderatedAt && status === 'ACTIVE') {
+      return fail('This item was made unavailable by moderation. Contact support if you have questions.');
     }
     const allowed = {
-      ACTIVE: ['INACTIVE', 'SOLD'],
-      INACTIVE: ['ACTIVE'],
+      ACTIVE: ['UNAVAILABLE', 'SOLD'],
+      UNAVAILABLE: ['ACTIVE'],
       SOLD: [],
     };
     if (!(allowed[item.status] || []).includes(status)) {
@@ -297,8 +295,8 @@ export function AppProvider({ children }) {
     if (!currentUser || currentUser.role !== 'SELLER' || item.sellerId !== currentUser.id) {
       return fail('You can only delete your own items.');
     }
-    if (item.status === 'REMOVED') {
-      return fail('Items removed by moderation are kept for moderation records.');
+    if (item.moderatedAt) {
+      return fail('Items made unavailable by moderation are kept for moderation records.');
     }
     if (data.transactions.some((transaction) => transaction.itemId === itemId)) {
       return fail('This item has existing transactions. Deactivate it instead to keep records intact.');
@@ -622,9 +620,7 @@ export function AppProvider({ children }) {
           : item,
       ),
       items: prev.items.map((item) =>
-        item.id === transaction.itemId && item.status !== 'REMOVED'
-          ? { ...item, status: 'SOLD' }
-          : item,
+        item.id === transaction.itemId ? { ...item, status: 'SOLD' } : item,
       ),
     }));
     return { ok: true };
@@ -856,7 +852,7 @@ export function AppProvider({ children }) {
       const item = data.items.find((item) => item.id === targetId);
       if (!item) return fail('Please choose an item to report.');
       if (item.sellerId === currentUser.id) return fail('You cannot report your own item.');
-      if (item.status === 'REMOVED') return fail('This item has already been removed.');
+      if (item.status === 'UNAVAILABLE') return fail('This item is already unavailable.');
     } else {
       const target = data.users.find((user) => user.id === targetId);
       if (!target) return fail('Please choose the user you want to report.');
@@ -910,9 +906,10 @@ export function AppProvider({ children }) {
       }
       const item = data.items.find((item) => item.id === itemId);
       if (!item) return fail('The reported item no longer exists.');
-      if (item.status === 'REMOVED') return fail('This item has already been removed.');
+      if (item.status === 'SOLD') return fail('Sold items cannot be made unavailable.');
+      if (item.status === 'UNAVAILABLE') return fail('This item is already unavailable.');
       itemIdToRemove = item.id;
-      resolution = `Item "${item.title}" was removed by administration.`;
+      resolution = `Item "${item.title}" was marked unavailable by administration.`;
     } else if (action === 'SUSPEND_USER' || action === 'BAN_USER') {
       let userId = null;
       if (report.targetType === 'USER') userId = report.targetId;
@@ -948,7 +945,9 @@ export function AppProvider({ children }) {
       ),
       items: itemIdToRemove
         ? prev.items.map((item) =>
-            item.id === itemIdToRemove ? { ...item, status: 'REMOVED' } : item,
+            item.id === itemIdToRemove
+              ? { ...item, status: 'UNAVAILABLE', moderatedAt: timestamp }
+              : item,
           )
         : prev.items,
       users: userUpdate
@@ -1063,11 +1062,13 @@ export function AppProvider({ children }) {
     if (error) return fail(error);
     const item = data.items.find((item) => item.id === itemId);
     if (!item) return fail('Item not found.');
-    if (item.status === 'REMOVED') return fail('This item has already been removed.');
+    if (item.status === 'SOLD') return fail('Sold items cannot be made unavailable.');
+    if (item.moderatedAt) return fail('This item is already unavailable due to moderation.');
+    const timestamp = nowIso();
     setData((prev) => ({
       ...prev,
       items: prev.items.map((item) =>
-        item.id === itemId ? { ...item, status: 'REMOVED' } : item,
+        item.id === itemId ? { ...item, status: 'UNAVAILABLE', moderatedAt: timestamp } : item,
       ),
     }));
     return { ok: true };
@@ -1078,11 +1079,13 @@ export function AppProvider({ children }) {
     if (error) return fail(error);
     const item = data.items.find((item) => item.id === itemId);
     if (!item) return fail('Item not found.');
-    if (item.status !== 'REMOVED') return fail('Only removed items can be restored.');
+    if (item.status !== 'UNAVAILABLE' || !item.moderatedAt) {
+      return fail('Only items made unavailable by moderation can be restored.');
+    }
     setData((prev) => ({
       ...prev,
       items: prev.items.map((item) =>
-        item.id === itemId ? { ...item, status: 'ACTIVE' } : item,
+        item.id === itemId ? { ...item, status: 'ACTIVE', moderatedAt: null } : item,
       ),
     }));
     return { ok: true };
