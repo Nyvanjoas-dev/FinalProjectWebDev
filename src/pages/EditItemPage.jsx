@@ -60,6 +60,26 @@ export default function EditItemPage() {
     );
   }
 
+  if (item.moderatedAt) {
+    return (
+      <div className="container page-section">
+        {breadcrumb}
+        <div className="card">
+          <EmptyState
+            icon={ShieldAlert}
+            title="This item cannot be edited"
+            description="This item was made unavailable by EMFBAI moderation. Contact support if you have questions."
+            action={
+              <Link to="/seller" className="btn btn-primary">
+                Back to seller dashboard
+              </Link>
+            }
+          />
+        </div>
+      </div>
+    );
+  }
+
   if (item.status === 'SOLD') {
     return (
       <div className="container page-section">
@@ -106,11 +126,9 @@ export default function EditItemPage() {
       <PageHeader
         title="Edit item"
         description={
-          item.moderatedAt
-            ? 'This item was made unavailable by moderation. You can update its details, but only the administration can restore it.'
-            : item.status === 'UNAVAILABLE'
-              ? 'This item is currently unavailable. You can update it and reactivate it from your dashboard.'
-              : 'Update the details of your item. Changes are visible immediately.'
+          item.status === 'UNAVAILABLE'
+            ? 'This item is currently unavailable. You can update it and reactivate it from your dashboard.'
+            : 'Update the details of your item. Changes are visible immediately.'
         }
       />
 

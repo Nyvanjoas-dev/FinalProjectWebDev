@@ -378,20 +378,22 @@ export default function SellerDashboardPage() {
 
                       {item.status === 'UNAVAILABLE' && (
                         <>
-                          <Link
-                            to={`/seller/items/${item.id}/edit`}
-                            className="btn btn-secondary btn-sm"
-                          >
-                            <Pencil size={14} /> Edit
-                          </Link>
                           {!moderated && (
-                            <button
-                              type="button"
-                              className="btn btn-primary btn-sm"
-                              onClick={() => setConfirm({ type: 'activate', item })}
-                            >
-                              <RotateCcw size={14} /> Reactivate
-                            </button>
+                            <>
+                              <Link
+                                to={`/seller/items/${item.id}/edit`}
+                                className="btn btn-secondary btn-sm"
+                              >
+                                <Pencil size={14} /> Edit
+                              </Link>
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                onClick={() => setConfirm({ type: 'activate', item })}
+                              >
+                                <RotateCcw size={14} /> Reactivate
+                              </button>
+                            </>
                           )}
                         </>
                       )}
