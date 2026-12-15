@@ -1,0 +1,63 @@
+# Déploiement Render — EMFBAI API
+
+Check-list courte pour terminer le déploiement depuis le compte Render. Le code est déjà poussé sur la branche `backend`.
+
+## 1. Créer le service
+
+1. Render Dashboard → **New** → **Blueprint**.
+2. Sélectionner le dépôt `Nyvanjoas-dev/FinalProjectWebDev`, branche **`backend`**.
+3. Render lit `render.yaml` à la racine : service web `emfbai-api` + base `emfbai-db`.
+4. Build lancé automatiquement : `npm ci && npm run build && npm run prisma:deploy`.
+   - Le build génère le client Prisma puis applique les 4 migrations. Aucune donnée de test n'est chargée.
+   - Le premier démarrage du plan gratuit peut prendre 1 à 2 minutes.
+
+## 2. Variables à renseigner
+
+Dans l'onglet **Environment** du service `emfbai-api` :
+
+| Variable | Valeur | Remarque |
+| --- | --- | --- |
+| `CLIENT_URL` | URL exacte du frontend (ex. `https://emfbai-front.onrender.com`) | Doit correspondre exactement à l'origine du navigateur (CORS), sans slash final. |
+| `APP_URL` | URL HTTPS publique du frontend | **Obligatoire en HTTPS** : le service refuse de démarrer sinon. Sert à construire les liens de réinitialisation. |
+| `SMTP_HOST` | ex. `smtp.gmail.com` | **Obligatoire en production**, sinon le service refuse de démarrer. |
+| `SMTP_PORT` | `587` | Déjà renseigné par le blueprint. |
+| `SMTP_SECURE` | `false` | `true` uniquement pour le port 465. |
+| `SMTP_USER` | Adresse SMTP | |
+| `SMTP_PASS` | Mot de passe d'application SMTP | |
+| `MAIL_FROM` | `EMFBAI <no-reply@ton-domaine>` | |
+
+`DATABASE_URL` est injectée automatiquement depuis `emfbai-db`, et `JWT_SECRET` est généré automatiquement par Render. Ne pas les modifier.
+
+## 3. Vérifications
+
+1. Ouvrir `https://<emfbai-api>.onrender.com/api/health` → `{"ok":true,"status":"healthy"}`.
+   - Cette route interroge PostgreSQL et n'est pas limitée par le rate limiter.
+2. Tester `POST /api/auth/register` avec un compte temporaire, puis `POST /api/auth/login` : la réponse contient `data.token`.
+3. Tester la réinitialisation de mot de passe : le lien envoyé doit commencer par `APP_URL` (HTTPS).
+
+## 4. Créer l'administrateur
+
+Dans l'onglet **Shell** du service `emfbai-api` (le répertoire courant est déjà `server/`) :
+
+```bash
+export ADMIN_EMAIL='admin@ton-domaine.com'
+export ADMIN_FIRST_NAME='Nadia'
+export ADMIN_PASSWORD='un-mot-de-passe-long'
+npm run admin:create
+```
+
+La commande crée aussi les cinq catégories par défaut (Literature, Technology, Services, Furniture, Others). Elle est idempotente : relancer ne crée pas de doublon.
+
+**Ne pas exécuter `npm run seed` en production** : il est bloqué par défaut et écraserait la base.
+
+## 5. Dépannage
+
+- `APP_URL must use HTTPS in production` → renseigner une URL `https://...`.
+- `SMTP_HOST is required in production` → renseigner le SMTP ou reporter le déploiement.
+- Erreur CORS dans le navigateur → `CLIENT_URL` doit être exactement l'origine du frontend.
+- `PrismaClientInitializationError` → vérifier que `DATABASE_URL` est bien injectée et que la migration `prisma migrate deploy` est passée dans les logs de build.
+- Compte admin oublié → relancer `npm run admin:create` avec les mêmes variables.
+
+## 6. Frontend
+
+Le frontend fonctionne actuellement en mode démo (données en mémoire, aucune requête réseau). Le branchement sur l'API se fera avec la variable `VITE_API_URL=https://<emfbai-api>.onrender.com/api` une fois l'API validée.
