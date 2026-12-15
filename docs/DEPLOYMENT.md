@@ -32,7 +32,13 @@ Dans l'onglet **Environment** du service `emfbai-api` :
 
 1. Ouvrir `https://<emfbai-api>.onrender.com/api/health` → `{"ok":true,"status":"healthy"}`.
    - Cette route interroge PostgreSQL et n'est pas limitée par le rate limiter.
-2. Tester `POST /api/auth/register` avec un compte temporaire, puis `POST /api/auth/login` : la réponse contient `data.token`.
+2. Vérification en une commande (lecture seule) :
+
+   ```bash
+   API_URL=https://<emfbai-api>.onrender.com/api npm run smoke
+   ```
+
+   Avec un compte existant, ajouter `SMOKE_EMAIL` et `SMOKE_PASSWORD` pour vérifier aussi le login JWT.
 3. Tester la réinitialisation de mot de passe : le lien envoyé doit commencer par `APP_URL` (HTTPS).
 
 ## 4. Créer l'administrateur

@@ -37,6 +37,7 @@ The API runs on `http://localhost:4000` and its health check is `GET /api/health
 - `npm run prisma:deploy` applies committed migrations.
 - `npm run seed` replaces local data with the shared test data. It is blocked in production unless `ALLOW_DESTRUCTIVE_SEED=true`.
 - `npm run admin:create` creates an administrator from `ADMIN_EMAIL`, `ADMIN_FIRST_NAME` and `ADMIN_PASSWORD`, and ensures the five default categories exist.
+- `npm run smoke` checks a running API (`API_URL=...`) with read-only requests; set `SMOKE_EMAIL` and `SMOKE_PASSWORD` to also verify login.
 
 ## Password reset emails
 
