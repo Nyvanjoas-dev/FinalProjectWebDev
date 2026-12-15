@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { TEST_ACCOUNTS, TEST_PASSWORD } from '../utils/constants';
 import { getRedirectPath, isValidEmail } from '../utils/format';
 
 export default function LoginPage() {
@@ -15,7 +14,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
-  const [accountNotice, setAccountNotice] = useState('');
 
   const redirectTo = getRedirectPath(location.state);
 
@@ -36,7 +34,6 @@ export default function LoginPage() {
   const handleSubmit = (event) => {
     event.preventDefault();
     setFormError('');
-    setAccountNotice('');
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -50,18 +47,9 @@ export default function LoginPage() {
     navigate(redirectTo || fallback, { replace: true });
   };
 
-  const fillTestAccount = (testEmail) => {
-    setEmail(testEmail);
-    setPassword(TEST_PASSWORD);
-    setShowPassword(true);
-    setErrors({});
-    setFormError('');
-    setAccountNotice('Account details filled in. Select “Log in” to continue.');
-  };
-
   return (
     <div className="container page-section">
-      <div className="auth-layout">
+      <div className="auth-layout auth-layout-login">
         <section className="card auth-card">
           <h1>Welcome back</h1>
           <p className="auth-subtitle">
@@ -125,12 +113,6 @@ export default function LoginPage() {
               </p>
             )}
 
-            {accountNotice && (
-              <p className="form-success" role="status">
-                {accountNotice}
-              </p>
-            )}
-
             <button type="submit" className="btn btn-primary btn-block btn-lg">
               <LogIn size={17} />
               Log in
@@ -150,39 +132,6 @@ export default function LoginPage() {
           </p>
         </section>
 
-        <aside className="card test-card">
-          <h2>Test accounts</h2>
-          <p className="test-card-subtitle">
-            All test accounts use the password <code>{TEST_PASSWORD}</code>. Select <strong>Use</strong>{' '}
-            to fill the form, then choose <strong>Log in</strong>.
-          </p>
-
-          <ul className="test-list">
-            {TEST_ACCOUNTS.map((account) => (
-              <li key={account.email} className="test-item">
-                <div className="test-item-text">
-                  <strong>{account.label}</strong>
-                  <span className="test-item-name">{account.name}</span>
-                  <span className="test-item-email">{account.email}</span>
-                  <span className="test-item-desc">{account.description}</span>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => fillTestAccount(account.email)}
-                >
-                  Use
-                </button>
-              </li>
-            ))}
-          </ul>
-
-          <p className="test-note">
-            Other test accounts follow the same pattern, for example{' '}
-            <code>layla@emfbai.test</code> (another seller) or <code>tarek@emfbai.test</code> (a
-            disabled account) with the same password.
-          </p>
-        </aside>
       </div>
     </div>
   );
