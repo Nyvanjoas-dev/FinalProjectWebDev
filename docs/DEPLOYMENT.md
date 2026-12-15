@@ -13,6 +13,8 @@ Check-list courte pour terminer le déploiement depuis le compte Render. Le code
 
 ## 2. Variables à renseigner
 
+⚠️ À remplir **avant** le premier démarrage : sans `APP_URL` en HTTPS et sans `SMTP_HOST`, le service s'arrête immédiatement (validation volontaire de la config de production).
+
 Dans l'onglet **Environment** du service `emfbai-api` :
 
 | Variable | Valeur | Remarque |
