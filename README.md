@@ -19,7 +19,7 @@ Categories are static: Literature, Technology, Services, Furniture and Others.
 
 - React and Vite
 - React Router
-- Plain CSS
+- CSS
 - Lucide icons
 - Oswald and Montserrat fonts
 - Express and PostgreSQL with Prisma for the API
