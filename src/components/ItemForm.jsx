@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Briefcase, Image as ImageIcon, Package } from 'lucide-react';
+import { Briefcase, Package } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { CITIES } from '../utils/constants';
 import { classNames } from '../utils/format';
 
 const EMPTY_VALUES = {
@@ -9,17 +8,12 @@ const EMPTY_VALUES = {
   title: '',
   categoryId: '',
   description: '',
-  city: '',
-  neighborhood: '',
   price: '',
   priceType: 'FIXED',
   condition: 'USED',
 };
 
-/**
- * Shared form for /seller/items/new and /seller/items/:id/edit so both
- * pages apply exactly the same fields and validation rules.
- */
+/** Shared form for creating and editing an item. */
 export default function ItemForm({
   initialValues,
   submitLabel = 'Publish item',
@@ -30,9 +24,6 @@ export default function ItemForm({
   const [values, setValues] = useState({ ...EMPTY_VALUES, ...(initialValues || {}) });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
-  const [imagePreview, setImagePreview] = useState('');
-  const [imageName, setImageName] = useState('');
-  const [imageError, setImageError] = useState('');
 
   const categories = useMemo(
     () =>
@@ -69,11 +60,6 @@ export default function ItemForm({
     const next = {};
     if (values.title.trim().length < 5) next.title = 'Title must be at least 5 characters.';
     if (!values.categoryId) next.categoryId = 'Choose a category.';
-    if (values.description.trim().length < 20) {
-      next.description = 'Description must be at least 20 characters.';
-    }
-    if (!values.city) next.city = 'Choose a city.';
-    if (!values.neighborhood.trim()) next.neighborhood = 'Neighborhood is required.';
     if (!isService && !['NEW', 'USED'].includes(values.condition)) {
       next.condition = 'Choose the condition.';
     }
@@ -106,26 +92,6 @@ export default function ItemForm({
     if (result && !result.ok) {
       setFormError(result.error || 'Something went wrong. Please try again.');
     }
-  };
-
-  // Optional photo picker: shows a temporary preview in the browser only.
-  // Nothing is uploaded or stored in this frontend phase.
-  const handleImageChange = (event) => {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setImageError('Please choose an image file.');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setImageError('Choose an image smaller than 5 MB.');
-      return;
-    }
-    setImageError('');
-    setImageName(file.name);
-    const reader = new FileReader();
-    reader.onload = () => setImagePreview(String(reader.result));
-    reader.readAsDataURL(file);
   };
 
   const priceLabel = isService && values.priceType === 'HOURLY' ? 'Hourly rate (USD)' : 'Price (USD)';
@@ -209,38 +175,6 @@ export default function ItemForm({
             {errors.categoryId && <p className="field-error">{errors.categoryId}</p>}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="item-city">City</label>
-            <select
-              id="item-city"
-              className="select"
-              value={values.city}
-              onChange={(event) => setField('city', event.target.value)}
-            >
-              <option value="">Select a city</option>
-              {CITIES.map((city) => (
-                <option key={city} value={city}>
-                  {city}
-                </option>
-              ))}
-            </select>
-            {errors.city && <p className="field-error">{errors.city}</p>}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="item-neighborhood">Neighborhood</label>
-            <input
-              id="item-neighborhood"
-              className="input"
-              type="text"
-              maxLength={60}
-              placeholder="e.g. Hamra"
-              value={values.neighborhood}
-              onChange={(event) => setField('neighborhood', event.target.value)}
-            />
-            {errors.neighborhood && <p className="field-error">{errors.neighborhood}</p>}
-          </div>
-
           {isService ? (
             <div className="form-group">
               <label htmlFor="item-price-type">Pricing type</label>
@@ -301,7 +235,9 @@ export default function ItemForm({
           )}
 
           <div className="form-group span-2">
-            <label htmlFor="item-description">Description</label>
+            <label htmlFor="item-description">
+              Description <span className="optional">(optional)</span>
+            </label>
             <textarea
               id="item-description"
               className="textarea"
@@ -312,43 +248,10 @@ export default function ItemForm({
               onChange={(event) => setField('description', event.target.value)}
             />
             <div className="field-foot">
-              <span className="form-hint">At least 20 characters. Be clear and honest.</span>
+              <span className="form-hint">Optional. Be clear and honest.</span>
               <span className="form-hint">{values.description.trim().length}/2000</span>
             </div>
             {errors.description && <p className="field-error">{errors.description}</p>}
-          </div>
-
-          <div className="form-group span-2">
-            <label htmlFor="item-image">
-              Photo <span className="optional">(optional)</span>
-            </label>
-            <div className="image-field">
-              <div className="image-field-preview">
-                {imagePreview ? (
-                  <img src={imagePreview} alt="Selected photo preview" />
-                ) : (
-                  <span className="image-field-empty">
-                    <ImageIcon size={22} aria-hidden="true" />
-                    No photo selected
-                  </span>
-                )}
-              </div>
-              <div className="image-field-controls">
-                <input
-                  id="item-image"
-                  className="input image-field-input"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                />
-                <p className="form-hint">
-                  Local preview only — the image is not uploaded or stored. Published items keep
-                  a neutral image area for now.
-                </p>
-                {imageName && !imageError && <p className="form-hint">Selected: {imageName}</p>}
-                {imageError && <p className="field-error">{imageError}</p>}
-              </div>
-            </div>
           </div>
         </div>
       </section>

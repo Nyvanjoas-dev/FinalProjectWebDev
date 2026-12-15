@@ -48,7 +48,7 @@ export default function AdminDashboardPage() {
     { label: 'Open reports', value: openReports.length, icon: Flag, to: '/admin/reports' },
     { label: 'Open support requests', value: openSupport.length, icon: LifeBuoy, to: '/admin/support' },
     {
-      label: 'Active items',
+      label: 'Items for sale',
       value: data.items.filter((item) => item.status === 'ACTIVE').length,
       icon: Package,
       to: '/admin/items',

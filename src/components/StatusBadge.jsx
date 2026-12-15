@@ -3,10 +3,9 @@ import { classNames } from '../utils/format';
 // Central label + colour mapping for every status used in the app.
 const STATUS = {
   // Items
-  ACTIVE: ['Active', 'green'],
+  ACTIVE: ['For sale', 'green'],
   SOLD: ['Sold', 'neutral'],
-  INACTIVE: ['Unavailable', 'gray'],
-  REMOVED: ['Removed by admin', 'red'],
+  UNAVAILABLE: ['Unavailable', 'gray'],
   // Offers, seller applications, reset requests
   PENDING: ['Pending', 'amber'],
   ACCEPTED: ['Accepted', 'green'],

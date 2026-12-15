@@ -36,7 +36,7 @@ const TABS = [
 
 const STATUS_FILTERS = [
   { id: 'ALL', label: 'All' },
-  { id: 'ACTIVE', label: 'Active' },
+  { id: 'ACTIVE', label: 'For sale' },
   { id: 'SOLD', label: 'Sold' },
   { id: 'UNAVAILABLE', label: 'Unavailable' },
 ];
@@ -97,13 +97,12 @@ export default function SellerDashboardPage() {
     ALL: myItems.length,
     ACTIVE: myItems.filter((item) => item.status === 'ACTIVE').length,
     SOLD: myItems.filter((item) => item.status === 'SOLD').length,
-    UNAVAILABLE: myItems.filter((item) => ['INACTIVE', 'REMOVED'].includes(item.status))
-      .length,
+    UNAVAILABLE: myItems.filter((item) => item.status === 'UNAVAILABLE').length,
   };
 
   const visibleItems = myItems.filter((item) => {
     if (statusFilter === 'ALL') return true;
-    if (statusFilter === 'UNAVAILABLE') return ['INACTIVE', 'REMOVED'].includes(item.status);
+    if (statusFilter === 'UNAVAILABLE') return item.status === 'UNAVAILABLE';
     return item.status === statusFilter;
   });
 
@@ -137,12 +136,12 @@ export default function SellerDashboardPage() {
         if (result.ok) showToast('Item marked as sold.');
         break;
       case 'deactivate':
-        result = setItemStatus(confirm.item.id, 'INACTIVE');
-        if (result.ok) showToast('Item deactivated and hidden from Explore.');
+        result = setItemStatus(confirm.item.id, 'UNAVAILABLE');
+        if (result.ok) showToast('Item is unavailable and hidden from Explore.');
         break;
       case 'activate':
         result = setItemStatus(confirm.item.id, 'ACTIVE');
-        if (result.ok) showToast('Item is active again.');
+        if (result.ok) showToast('Item is for sale again.');
         break;
       case 'delete':
         result = deleteItem(confirm.item.id);
@@ -230,7 +229,7 @@ export default function SellerDashboardPage() {
             <Package size={18} />
           </span>
           <div>
-            <p className="stat-label">Active items</p>
+            <p className="stat-label">Items for sale</p>
             <p className="stat-value">{counts.ACTIVE}</p>
           </div>
         </div>
@@ -307,6 +306,7 @@ export default function SellerDashboardPage() {
               {visibleItems.map((item) => {
                 const category = data.categories.find((item) => item.id === item.categoryId);
                 const locked = hasTransactions(item.id);
+                const moderated = !!item.moderatedAt;
                 return (
                   <article key={item.id} className="card seller-item-row">
                     <Link
@@ -330,17 +330,17 @@ export default function SellerDashboardPage() {
                       </div>
                       <p className="seller-item-meta">
                         {category?.name || 'Uncategorised'} ·{' '}
-                        {item.type === 'OBJECT' ? 'Object' : 'Service'} ·{' '}
-                        {item.city}, {item.neighborhood}
+                        {item.type === 'OBJECT' ? 'Object' : 'Service'}
                       </p>
                       <p className="seller-item-meta">
                         <strong>{formatPrice(item)}</strong> · Published{' '}
                         {formatDate(item.createdAt)}
                       </p>
-                      {item.status === 'REMOVED' && (
+                      {item.status === 'UNAVAILABLE' && (
                         <p className="seller-item-note">
-                          This item was removed by EMFBAI moderation and is hidden from the
-                          public. Contact support if you have questions.
+                          {moderated
+                            ? 'This item was made unavailable by EMFBAI moderation. Contact support if you have questions.'
+                            : 'This item is unavailable. Reactivate it from your dashboard when it is ready to be shown again.'}
                         </p>
                       )}
                       {item.status === 'SOLD' && locked && (
@@ -376,7 +376,7 @@ export default function SellerDashboardPage() {
                         </>
                       )}
 
-                      {item.status === 'INACTIVE' && (
+                      {item.status === 'UNAVAILABLE' && (
                         <>
                           <Link
                             to={`/seller/items/${item.id}/edit`}
@@ -384,32 +384,30 @@ export default function SellerDashboardPage() {
                           >
                             <Pencil size={14} /> Edit
                           </Link>
-                          <button
-                            type="button"
-                            className="btn btn-primary btn-sm"
-                            onClick={() => setConfirm({ type: 'activate', item })}
-                          >
-                            <RotateCcw size={14} /> Reactivate
-                          </button>
+                          {!moderated && (
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() => setConfirm({ type: 'activate', item })}
+                            >
+                              <RotateCcw size={14} /> Reactivate
+                            </button>
+                          )}
                         </>
                       )}
 
-                      {item.status === 'REMOVED' && (
-                        <span className="seller-item-locked">
-                          <EyeOff size={14} /> No actions available
-                        </span>
-                      )}
-
-                      {['ACTIVE', 'INACTIVE', 'SOLD'].includes(item.status) && (
+                      {['ACTIVE', 'UNAVAILABLE', 'SOLD'].includes(item.status) && (
                         <button
                           type="button"
                           className="btn btn-ghost btn-sm btn-danger-text"
                           onClick={() => setConfirm({ type: 'delete', item })}
-                          disabled={locked}
+                          disabled={locked || moderated}
                           title={
-                            locked
-                              ? 'This item has existing transactions. Deactivate it instead to keep records intact.'
-                              : 'Delete this item permanently'
+                            moderated
+                              ? 'Items made unavailable by moderation are kept for moderation records.'
+                              : locked
+                                ? 'This item has existing transactions. Deactivate it instead to keep records intact.'
+                                : 'Delete this item permanently'
                           }
                         >
                           <Trash2 size={14} /> Delete

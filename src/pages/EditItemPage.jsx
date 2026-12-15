@@ -60,7 +60,7 @@ export default function EditItemPage() {
     );
   }
 
-  if (item.status === 'SOLD' || item.status === 'REMOVED') {
+  if (item.status === 'SOLD') {
     return (
       <div className="container page-section">
         {breadcrumb}
@@ -68,11 +68,7 @@ export default function EditItemPage() {
           <EmptyState
             icon={ShieldAlert}
             title="This item can no longer be edited"
-            description={
-              item.status === 'SOLD'
-                ? 'Sold items are kept unchanged for existing transactions and reviews. You can publish a new item instead.'
-                : 'This item was removed by EMFBAI moderation and can no longer be edited.'
-            }
+            description="Sold items are kept unchanged for existing transactions and reviews. You can publish a new item instead."
             action={
               <Link to="/seller" className="btn btn-primary">
                 Back to seller dashboard
@@ -89,8 +85,6 @@ export default function EditItemPage() {
     title: item.title,
     categoryId: item.categoryId,
     description: item.description,
-    city: item.city,
-    neighborhood: item.neighborhood,
     price: item.price == null ? '' : String(item.price),
     priceType: item.priceType,
     condition: item.condition || 'USED',
@@ -112,9 +106,11 @@ export default function EditItemPage() {
       <PageHeader
         title="Edit item"
         description={
-          item.status === 'INACTIVE'
-            ? 'This item is currently deactivated. You can update it and reactivate it from your dashboard.'
-            : 'Update the details of your item. Changes are visible immediately.'
+          item.moderatedAt
+            ? 'This item was made unavailable by moderation. You can update its details, but only the administration can restore it.'
+            : item.status === 'UNAVAILABLE'
+              ? 'This item is currently unavailable. You can update it and reactivate it from your dashboard.'
+              : 'Update the details of your item. Changes are visible immediately.'
         }
       />
 

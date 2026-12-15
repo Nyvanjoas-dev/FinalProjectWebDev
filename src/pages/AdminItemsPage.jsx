@@ -52,7 +52,7 @@ export default function AdminItemsPage() {
     showToast(
       confirm.type === 'remove'
         ? `“${item.title}” has been removed from the marketplace.`
-        : `“${item.title}” has been restored and is active again.`,
+        : `“${item.title}” has been restored and is for sale again.`,
     );
   };
 
@@ -84,10 +84,9 @@ export default function AdminItemsPage() {
             onChange={(event) => setStatusFilter(event.target.value)}
           >
             <option value="ALL">All statuses</option>
-            <option value="ACTIVE">Active</option>
+            <option value="ACTIVE">For sale</option>
             <option value="SOLD">Sold</option>
-            <option value="INACTIVE">Unavailable</option>
-            <option value="REMOVED">Removed by admin</option>
+            <option value="UNAVAILABLE">Unavailable</option>
           </select>
           <select
             className="select toolbar-select"
@@ -138,7 +137,7 @@ export default function AdminItemsPage() {
                               {item.title}
                             </Link>
                             <span className="table-user-email">
-                              {category?.name || 'Uncategorised'} · {item.city}
+                              {category?.name || 'Uncategorised'}
                             </span>
                           </div>
                         </div>
@@ -155,7 +154,7 @@ export default function AdminItemsPage() {
                           <Link to={`/items/${item.id}`} className="btn btn-ghost btn-sm">
                             <Eye size={14} /> View
                           </Link>
-                          {item.status === 'REMOVED' ? (
+                          {item.moderatedAt ? (
                             <button
                               type="button"
                               className="btn btn-secondary btn-sm"
@@ -163,7 +162,7 @@ export default function AdminItemsPage() {
                             >
                               <RotateCcw size={14} /> Restore
                             </button>
-                          ) : (
+                          ) : item.status !== 'SOLD' ? (
                             <button
                               type="button"
                               className="btn btn-ghost btn-sm btn-danger-text"
@@ -171,7 +170,7 @@ export default function AdminItemsPage() {
                             >
                               <Ban size={14} /> Remove
                             </button>
-                          )}
+                          ) : null}
                         </div>
                       </td>
                     </tr>
@@ -210,8 +209,8 @@ export default function AdminItemsPage() {
             confirm.type === 'remove' ? (
               <>
                 Remove <strong>“{confirm.item.title}”</strong> from EMFBAI? It will be hidden
-                from Explore and marked as <em>Removed by admin</em>. The seller will still see it
-                in their dashboard.
+                from Explore and marked as <em>Unavailable</em>. The seller will still see it in
+                their dashboard.
               </>
             ) : (
               <>

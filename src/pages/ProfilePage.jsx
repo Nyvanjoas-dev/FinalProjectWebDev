@@ -110,7 +110,10 @@ export default function ProfilePage() {
                     <BadgeCheck size={14} /> Approved seller
                   </span>
                 ) : (
-                  <StatusBadge value={user.status} />
+                  <StatusBadge
+                    value={user.status}
+                    label={user.status === 'ACTIVE' ? 'Active' : undefined}
+                  />
                 )
               ) : user.role === 'ADMIN' ? (
                 <StatusBadge value="ADMIN" />
@@ -118,7 +121,10 @@ export default function ProfilePage() {
                 <StatusBadge value="BUYER" />
               )}
               {user.role !== 'SELLER' && user.status !== 'ACTIVE' && (
-                <StatusBadge value={user.status} />
+                <StatusBadge
+                  value={user.status}
+                  label={user.status === 'ACTIVE' ? 'Active' : undefined}
+                />
               )}
             </div>
             <p className="profile-meta">

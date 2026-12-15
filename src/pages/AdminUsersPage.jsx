@@ -172,7 +172,10 @@ export default function AdminUsersPage() {
                         )}
                       </td>
                       <td>
-                        <StatusBadge value={user.status} />
+                        <StatusBadge
+                          value={user.status}
+                          label={user.status === 'ACTIVE' ? 'Active' : undefined}
+                        />
                       </td>
                       <td className="nowrap">{formatDate(user.joinedAt)}</td>
                       <td>
