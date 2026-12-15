@@ -2,6 +2,20 @@
 
 Check-list courte pour terminer le déploiement depuis le compte Render. Le code est déjà poussé sur la branche `backend`.
 
+## Option rapide — frontend seulement (mode démo)
+
+Pour obtenir une URL publique en quelques minutes, sans attendre la configuration SMTP de l'API :
+
+1. Render Dashboard → **New → Static Site**.
+2. Connecter le dépôt `Nyvanjoas-dev/FinalProjectWebDev`, branche **`backend`**.
+3. Build command : `npm ci && npm run build`.
+4. Publish directory : `dist`.
+5. Ajouter une règle **Rewrite** : source `/*`, destination `/index.html` (navigation React Router).
+6. Aucune variable d'environnement : le site démarre en mode démo autonome.
+7. Chaque commit poussé sur `backend` déclenche un redéploiement automatique.
+
+Le Blueprint complet (API + frontend + base) reste disponible ci-dessous pour la suite.
+
 ## 1. Créer le service
 
 1. Render Dashboard → **New** → **Blueprint**.
