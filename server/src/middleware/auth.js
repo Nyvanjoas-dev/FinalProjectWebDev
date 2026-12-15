@@ -1,6 +1,15 @@
 import { ApiError } from '../lib/http.js';
 import { verifyJwt } from '../lib/token.js';
 
+const userSelect = {
+  id: true,
+  firstName: true,
+  email: true,
+  role: true,
+  disabled: true,
+  joinedAt: true,
+};
+
 export async function authenticate(req, res, next) {
   try {
     const header = req.get('authorization') || '';
@@ -12,27 +21,11 @@ export async function authenticate(req, res, next) {
     const payload = verifyJwt(token);
     const user = await req.app.locals.prisma.user.findUnique({
       where: { id: payload.sub },
-      select: {
-        id: true,
-        firstName: true,
-        email: true,
-        role: true,
-        status: true,
-        joinedAt: true,
-        tokenVersion: true,
-      },
+      select: userSelect,
     });
 
     if (!user) throw new ApiError(401, 'Your account no longer exists.');
-    if ((payload.ver ?? 0) !== user.tokenVersion) {
-      throw new ApiError(401, 'Your session is no longer valid. Please sign in again.');
-    }
-    if (user.status === 'SUSPENDED') {
-      throw new ApiError(403, 'This account is suspended.');
-    }
-    if (user.status === 'BANNED') {
-      throw new ApiError(403, 'This account has been permanently banned.');
-    }
+    if (user.disabled) throw new ApiError(403, 'This account is disabled.');
 
     req.user = user;
     next();
@@ -51,9 +44,9 @@ export async function optionalAuthenticate(req, res, next) {
     const payload = verifyJwt(token);
     const user = await req.app.locals.prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, firstName: true, email: true, role: true, status: true, joinedAt: true, tokenVersion: true },
+      select: userSelect,
     });
-    if (user && user.status === 'ACTIVE' && (payload.ver ?? 0) === user.tokenVersion) req.user = user;
+    if (user && !user.disabled) req.user = user;
   } catch {
     // Public routes remain accessible when an optional token is invalid or expired.
   }

@@ -11,32 +11,12 @@ export const CITIES = [
   'Tyre',
 ];
 
-export const SUPPORT_CATEGORIES = [
-  'Account problem',
-  'Buyer complaint',
-  'Seller complaint',
-  'Fraud or suspicious behavior',
-  'Technical problem',
-  'Other',
-];
-
-export const ITEM_REPORT_REASONS = [
-  'Prohibited item or service',
-  'Misleading description',
-  'Fraud or scam',
-  'Offensive content',
-  'Spam',
-  'Other',
-];
-
-export const USER_REPORT_REASONS = [
-  'Fraud or scam',
-  'Harassment or abusive behavior',
-  'Fake profile',
-  'Suspicious behavior',
-  'No-show after agreement',
-  'Spam',
-  'Other',
+export const CATEGORIES = [
+  { id: 'cat-literature', name: 'Literature', appliesTo: 'OBJECT' },
+  { id: 'cat-technology', name: 'Technology', appliesTo: 'OBJECT' },
+  { id: 'cat-services', name: 'Services', appliesTo: 'SERVICE' },
+  { id: 'cat-furniture', name: 'Furniture', appliesTo: 'OBJECT' },
+  { id: 'cat-others', name: 'Others', appliesTo: 'BOTH' },
 ];
 
 // Shared password for the test accounts.
@@ -47,7 +27,7 @@ export const TEST_ACCOUNTS = [
     label: 'Buyer',
     name: 'Sara Aoun',
     email: 'sara@emfbai.test',
-    description: 'Browse, message sellers, negotiate offers and leave reviews.',
+    description: 'Browse items, message sellers and send simple offers.',
   },
   {
     label: 'Buyer · seller application pending',
@@ -59,13 +39,13 @@ export const TEST_ACCOUNTS = [
     label: 'Seller',
     name: 'Karim Mansour',
     email: 'karim@emfbai.test',
-    description: 'Manage items, offers, exchanges and reviews.',
+    description: 'Manage items, conversations and buyer offers.',
   },
   {
     label: 'Administrator',
     name: 'Nadia Haddad',
     email: 'admin@emfbai.test',
-    description: 'Review applications, users, items, reports and support.',
+    description: 'Review seller applications, users and items.',
   },
 ];
 

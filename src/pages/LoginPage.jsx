@@ -65,7 +65,7 @@ export default function LoginPage() {
         <section className="card auth-card">
           <h1>Welcome back</h1>
           <p className="auth-subtitle">
-            Log in to message sellers, negotiate offers and manage your items.
+            Log in to message sellers, send offers and manage your items.
           </p>
 
           {redirectTo && (
@@ -138,10 +138,6 @@ export default function LoginPage() {
           </form>
 
           <div className="auth-link-row">
-            <Link to="/forgot-password" className="text-link">
-              Forgot password?
-            </Link>
-            <span aria-hidden="true">·</span>
             <Link to="/register" state={{ from: location.state?.from }} className="text-link">
               Create account
             </Link>
@@ -183,8 +179,8 @@ export default function LoginPage() {
 
           <p className="test-note">
             Other test accounts follow the same pattern, for example{' '}
-            <code>layla@emfbai.test</code> (another seller) or <code>hiba@emfbai.test</code> (a
-            suspended account) with the same password.
+            <code>layla@emfbai.test</code> (another seller) or <code>tarek@emfbai.test</code> (a
+            disabled account) with the same password.
           </p>
         </aside>
       </div>

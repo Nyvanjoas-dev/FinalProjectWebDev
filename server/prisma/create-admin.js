@@ -19,17 +19,6 @@ const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
 try {
-  await prisma.category.createMany({
-    data: [
-      { name: 'Literature', slug: 'literature', appliesTo: 'OBJECT' },
-      { name: 'Technology', slug: 'technology', appliesTo: 'OBJECT' },
-      { name: 'Services', slug: 'services', appliesTo: 'SERVICE' },
-      { name: 'Furniture', slug: 'furniture', appliesTo: 'OBJECT' },
-      { name: 'Others', slug: 'others', appliesTo: 'BOTH' },
-    ],
-    skipDuplicates: true,
-  });
-
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
     if (existing.role !== 'ADMIN') throw new Error('An account with this email already exists and is not an administrator.');
@@ -41,7 +30,7 @@ try {
         email,
         passwordHash: await hashPassword(password),
         role: 'ADMIN',
-        status: 'ACTIVE',
+        disabled: false,
       },
     });
     console.log(`Administrator ${email} created.`);

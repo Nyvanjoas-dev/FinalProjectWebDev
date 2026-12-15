@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { CATEGORIES } from '../utils/constants';
 import { getUnreadCount } from '../utils/marketplace';
 import Avatar from './Avatar';
 import Logo from './Logo';
@@ -171,10 +172,10 @@ export default function Navbar() {
 
             {categoriesOpen && (
               <div className="dropdown-menu" id="categories-menu" role="menu" aria-label="Categories">
-                {data.categories.map((category, index) => (
+                {CATEGORIES.map((category, index) => (
                   <Link
                     key={category.id}
-                    to={`/explore?category=${category.slug}`}
+                    to={`/explore?category=${category.id}`}
                     className="dropdown-item"
                     role="menuitem"
                     ref={index === 0 ? firstCategoryRef : undefined}
@@ -186,10 +187,6 @@ export default function Navbar() {
               </div>
             )}
           </div>
-
-          <Link to="/support" className="nav-link">
-            Contact Us
-          </Link>
 
           {!currentUser && (
             <Link to="/login" state={{ from: location }} className="nav-link nav-login-link">
@@ -284,12 +281,12 @@ export default function Navbar() {
                   {role === 'ADMIN' && (
                     <>
                       <Link
-                        to="/admin"
+                        to="/admin/seller-applications"
                         className="dropdown-item"
                         role="menuitem"
                         onClick={() => setProfileOpen(false)}
                       >
-                        <LayoutDashboard size={15} /> Admin dashboard
+                        <LayoutDashboard size={15} /> Administration
                       </Link>
                       <Link
                         to={`/profile/${currentUser.id}`}
@@ -362,10 +359,10 @@ export default function Navbar() {
               </button>
               {mobileCategoriesOpen && (
                 <div className="mobile-categories-list">
-                  {data.categories.map((category) => (
+                  {CATEGORIES.map((category) => (
                     <Link
                       key={category.id}
-                      to={`/explore?category=${category.slug}`}
+                      to={`/explore?category=${category.id}`}
                       className="mobile-sublink"
                       onClick={() => setMenuOpen(false)}
                     >
@@ -375,10 +372,6 @@ export default function Navbar() {
                 </div>
               )}
             </div>
-
-            <Link to="/support" className="mobile-link">
-              Contact Us
-            </Link>
 
             {isParticipant && (
               <>
@@ -407,8 +400,8 @@ export default function Navbar() {
             )}
 
             {role === 'ADMIN' && (
-              <NavLink to="/admin" className="mobile-link">
-                Admin dashboard
+              <NavLink to="/admin/seller-applications" className="mobile-link">
+                Administration
               </NavLink>
             )}
 

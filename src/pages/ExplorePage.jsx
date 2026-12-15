@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { CATEGORIES } from '../utils/constants';
+import { getCategory, isItemPublic } from '../utils/marketplace';
 import { classNames } from '../utils/format';
 import ItemCard from '../components/ItemCard';
 import EmptyState from '../components/EmptyState';
@@ -20,7 +22,7 @@ export default function ExplorePage() {
   const query = searchParams.get('q') || '';
   const rawType = searchParams.get('type') || 'ALL';
   const type = ['OBJECT', 'SERVICE'].includes(rawType) ? rawType : 'ALL';
-  const categorySlug = searchParams.get('category') || '';
+  const categoryId = searchParams.get('category') || '';
   const minPrice = searchParams.get('minPrice') || '';
   const maxPrice = searchParams.get('maxPrice') || '';
   const sort = SORT_OPTIONS.some((option) => option.value === searchParams.get('sort'))
@@ -38,7 +40,7 @@ export default function ExplorePage() {
 
   const handleTypeChange = (nextType) => {
     const changes = { type: nextType === 'ALL' ? '' : nextType };
-    const selectedCategory = data.categories.find((category) => category.slug === categorySlug);
+    const selectedCategory = CATEGORIES.find((category) => category.id === categoryId);
     if (
       nextType !== 'ALL' &&
       selectedCategory &&
@@ -50,12 +52,11 @@ export default function ExplorePage() {
     updateParams(changes);
   };
 
-  const handleCategoryChange = (nextSlug) => {
-    const category = data.categories.find((item) => item.slug === nextSlug);
+  const handleCategoryChange = (nextId) => {
+    const category = CATEGORIES.find((item) => item.id === nextId);
     if (category) {
-      // A "BOTH" category (Others) applies to objects and services, so no type filter is forced.
       updateParams({
-        category: nextSlug,
+        category: nextId,
         type: category.appliesTo === 'BOTH' ? '' : category.appliesTo,
       });
     } else {
@@ -64,25 +65,24 @@ export default function ExplorePage() {
   };
 
   const hasActiveFilters =
-    query || type !== 'ALL' || categorySlug || minPrice || maxPrice || sort !== 'newest';
+    query || type !== 'ALL' || categoryId || minPrice || maxPrice || sort !== 'newest';
 
   const results = useMemo(() => {
     const keyword = query.trim().toLowerCase();
-    let items = data.items.filter((item) => item.status === 'ACTIVE');
+    let items = data.items.filter(isItemPublic);
 
     if (type !== 'ALL') {
       items = items.filter((item) => item.type === type);
     }
 
-    if (categorySlug) {
-      const category = data.categories.find((item) => item.slug === categorySlug);
-      items = items.filter((item) => category && item.categoryId === category.id);
+    if (categoryId) {
+      items = items.filter((item) => item.categoryId === categoryId);
     }
 
     if (keyword) {
       const terms = keyword.split(/\s+/).filter(Boolean);
       items = items.filter((item) => {
-        const category = data.categories.find((item) => item.id === item.categoryId);
+        const category = getCategory(item.categoryId);
         const haystack = [item.title, item.description, category?.name || '']
           .join(' ')
           .toLowerCase();
@@ -110,7 +110,7 @@ export default function ExplorePage() {
       sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     }
     return sorted;
-  }, [data, query, type, categorySlug, minPrice, maxPrice, sort]);
+  }, [data.items, query, type, categoryId, minPrice, maxPrice, sort]);
 
   const clearFilters = () => {
     setSearchParams(new URLSearchParams(), { replace: true });
@@ -193,12 +193,12 @@ export default function ExplorePage() {
             <select
               id="filter-category"
               className="select"
-              value={data.categories.some((category) => category.slug === categorySlug) ? categorySlug : ''}
+              value={CATEGORIES.some((category) => category.id === categoryId) ? categoryId : ''}
               onChange={(event) => handleCategoryChange(event.target.value)}
             >
               <option value="">All categories</option>
-              {data.categories.map((category) => (
-                <option key={category.id} value={category.slug}>
+              {CATEGORIES.map((category) => (
+                <option key={category.id} value={category.id}>
                   {category.name}
                 </option>
               ))}

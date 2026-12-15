@@ -1,17 +1,19 @@
 # EMFBAI
 
-EMFBAI is a peer-to-peer marketplace for objects and services. Members can publish items, contact sellers, negotiate offers and arrange exchanges directly. The platform does not process payments, deliveries or shipping.
+EMFBAI is a university marketplace for objects and services. Members can publish items, contact sellers, make a simple offer and arrange the exchange directly. The platform does not process payments, deliveries or shipping.
 
 ## Main features
 
 - Browse and search items by keyword, category, type and price.
 - Buyer, seller and administrator accounts.
 - Manual seller application and approval.
-- Messaging, offers and counter-offers between buyers and sellers.
-- Seller confirmation of completed exchanges.
-- Reviews linked to completed transactions.
-- Item reporting and contact with the administration.
-- Administration of users, items, categories, seller applications, reports and support messages.
+- Messaging between buyers and sellers.
+- Simple offers: a buyer proposes an amount, the seller accepts or refuses it.
+- Accepting an offer marks the item as sold.
+- Sellers can create, edit, deactivate and mark their items as sold.
+- Basic administration of users, items and seller applications.
+
+Categories are static: Literature, Technology, Services, Furniture and Others.
 
 ## Technology
 
@@ -22,7 +24,7 @@ EMFBAI is a peer-to-peer marketplace for objects and services. Members can publi
 - Oswald and Montserrat fonts
 - Express and PostgreSQL with Prisma for the API
 
-The browser version keeps its data locally. The backend API is available in `server/` with its own setup and deployment instructions.
+The browser version keeps its data locally in React state. The backend API is available in `server/` with its own setup and deployment instructions. The frontend is not connected to the API yet.
 
 ## Run locally
 
@@ -53,9 +55,9 @@ src/
   components/   Reusable interface components
   pages/        Application pages
   context/      Application state and actions
-  data/         Local data
+  data/         Local demo data
   styles/       CSS styles
-  utils/        Helpers and constants
+  utils/        Helpers and static constants
 server/
   src/          API routes, controllers and middleware
   prisma/       Database schema, migrations and seed

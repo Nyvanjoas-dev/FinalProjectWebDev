@@ -65,14 +65,6 @@ export function getInitials(firstName = '', lastName = '') {
   return initials || '?';
 }
 
-export function toSlug(value) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
 // ---------------------------------------------------------------------------
 // Form validation helpers
 // ---------------------------------------------------------------------------

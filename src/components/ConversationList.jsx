@@ -25,7 +25,7 @@ export default function ConversationList({ activeId = null, limit = null }) {
     <ul className="conversation-list">
       {conversations.map((conversation) => {
         const item = data.items.find((item) => item.id === conversation.itemId);
-        const category = item ? getCategory(data, item.categoryId) : null;
+        const category = item ? getCategory(item.categoryId) : null;
         const partner = getConversationPartner(data, conversation, currentUser.id);
         const preview = getConversationPreview(data, conversation, currentUser.id);
         const unread = data.messages.filter(
@@ -44,7 +44,7 @@ export default function ConversationList({ activeId = null, limit = null }) {
               <span className="conversation-thumb">
                 {item ? (
                   <ItemImagePlaceholder
-                    slug={category?.slug}
+                    categoryId={category?.id}
                     appliesTo={item.type}
                     variant="thumb"
                   />

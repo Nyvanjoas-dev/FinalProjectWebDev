@@ -1,37 +1,17 @@
 import { classNames } from '../utils/format';
 
-// Central label + colour mapping for every status used in the app.
+// Central label and colour mapping for the statuses still used by the app.
 const STATUS = {
-  // Items
   ACTIVE: ['For sale', 'green'],
   SOLD: ['Sold', 'neutral'],
   UNAVAILABLE: ['Unavailable', 'gray'],
-  // Offers, seller applications, reset requests
   PENDING: ['Pending', 'amber'],
   ACCEPTED: ['Accepted', 'green'],
   REJECTED: ['Rejected', 'red'],
-  COUNTERED: ['Countered', 'gray'],
   APPROVED: ['Approved', 'green'],
-  // Transactions
-  AGREED: ['Exchange in progress', 'neutral'],
-  COMPLETED: ['Completed', 'green'],
-  DISPUTED: ['Reported', 'red'],
-  // Account statuses
-  SUSPENDED: ['Suspended', 'amber'],
-  BANNED: ['Banned', 'red'],
-  // Roles
   BUYER: ['Buyer', 'gray'],
   SELLER: ['Seller', 'neutral'],
   ADMIN: ['Administrator', 'dark'],
-  // Reports and support
-  OPEN: ['Open', 'amber'],
-  RESOLVED: ['Resolved', 'green'],
-  DISMISSED: ['Dismissed', 'gray'],
-  ANSWERED: ['Answered', 'neutral'],
-  CLOSED: ['Closed', 'gray'],
-  // Password reset requests
-  LINK_SENT: ['Link sent', 'neutral'],
-  // Object condition
   NEW: ['New', 'green'],
   USED: ['Used', 'gray'],
 };

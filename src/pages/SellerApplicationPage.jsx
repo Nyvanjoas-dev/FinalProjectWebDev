@@ -190,9 +190,8 @@ export default function SellerApplicationPage() {
             </div>
             <h1>Application not approved</h1>
             <p className="auth-subtitle">
-              Unfortunately your seller application was not approved. This does <strong>not</strong>{' '}
-              suspend or delete your buyer account — you can still buy, message sellers and leave
-              reviews.
+              Unfortunately your seller application was not approved. Your buyer account remains
+              active — you can still browse items, message sellers and make offers.
             </p>
 
             <div className="info-box">
@@ -383,8 +382,8 @@ export default function SellerApplicationPage() {
               publish items.
             </li>
             <li>
-              If rejected, your account simply stays a <strong>Buyer</strong> account — nothing is
-              deleted or suspended. You can correct your details and apply again.
+              If rejected, your account simply stays a <strong>Buyer</strong> account. You can correct
+              your details and apply again.
             </li>
           </ol>
           <p className="form-hint">

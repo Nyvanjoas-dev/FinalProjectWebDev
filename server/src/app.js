@@ -4,16 +4,14 @@ import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { env } from './config/env.js';
 import { defaultPrisma } from './lib/prisma.js';
-import { defaultMailer } from './services/mailer.js';
 import { errorHandler, notFound } from './middleware/error.js';
 import routes from './routes/index.js';
 
-export function createApp({ prisma = defaultPrisma, mailer = defaultMailer } = {}) {
+export function createApp({ prisma = defaultPrisma } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', env.NODE_ENV === 'production' ? 1 : false);
   app.locals.prisma = prisma;
-  app.locals.mailer = mailer;
 
   app.use(helmet());
   app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
@@ -38,8 +36,6 @@ export function createApp({ prisma = defaultPrisma, mailer = defaultMailer } = {
   app.use('/api', globalLimiter);
   app.use('/api/auth/login', authLimiter);
   app.use('/api/auth/register', authLimiter);
-  app.use('/api/auth/forgot-password', authLimiter);
-  app.use('/api/auth/reset-password', authLimiter);
 
   app.use('/api', routes);
   app.use(notFound);

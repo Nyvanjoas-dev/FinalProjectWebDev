@@ -1,24 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   BadgeCheck,
-  ChevronLeft,
   ChevronRight,
   Clock,
-  Flag,
   Info,
   MessageSquare,
   Search,
   Tag,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { getCategory, getReviewSummary, getUserById } from '../utils/marketplace';
-import { classNames, formatDate, formatPrice } from '../utils/format';
+import { getCategory, getUserById, isItemPublic } from '../utils/marketplace';
+import { formatDate, formatMoney, formatPrice } from '../utils/format';
 import ItemImagePlaceholder from '../components/ItemImagePlaceholder';
 import ItemCard from '../components/ItemCard';
 import StatusBadge from '../components/StatusBadge';
 import Avatar from '../components/Avatar';
-import RatingStars from '../components/RatingStars';
 import OfferModal from '../components/OfferModal';
 import EmptyState from '../components/EmptyState';
 
@@ -33,14 +30,7 @@ export default function ItemDetailPage() {
   const { data, currentUser, getOrCreateConversation, createOffer, showToast } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
-  const [photoIndex, setPhotoIndex] = useState(0);
   const [offerOpen, setOfferOpen] = useState(false);
-
-  // Reset gallery/modal state when navigating between items.
-  useEffect(() => {
-    setPhotoIndex(0);
-    setOfferOpen(false);
-  }, [itemId]);
 
   const item = data.items.find((candidate) => candidate.id === itemId);
 
@@ -51,7 +41,7 @@ export default function ItemDetailPage() {
         (candidate) =>
           candidate.sellerId === item.sellerId &&
           candidate.id !== item.id &&
-          candidate.status === 'ACTIVE',
+          isItemPublic(candidate),
       )
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
       .slice(0, 3);
@@ -64,7 +54,7 @@ export default function ItemDetailPage() {
           <EmptyState
             icon={Search}
             title="Item not found"
-            description="This item does not exist or may have been deleted."
+            description="This item does not exist."
             action={
               <Link to="/explore" className="btn btn-primary">
                 Explore items
@@ -76,24 +66,20 @@ export default function ItemDetailPage() {
     );
   }
 
-  const category = getCategory(data, item.categoryId);
+  const category = getCategory(item.categoryId);
   const seller = getUserById(data, item.sellerId);
-  const sellerReviews = getReviewSummary(data, item.sellerId);
   const isOwner = !!currentUser && item.sellerId === currentUser.id;
   const isAdmin = currentUser?.role === 'ADMIN';
   const isPrivilegedViewer = isOwner || isAdmin;
-  const imageCount = Math.max(1, item.imageCount || 1);
-  const activePhoto = Math.min(photoIndex, imageCount - 1);
 
-  // Unavailable items are hidden from the public.
-  if (item.status === 'UNAVAILABLE' && !isPrivilegedViewer) {
+  if (!isItemPublic(item) && !isPrivilegedViewer) {
     return (
       <div className="container page-section">
         <div className="card">
           <EmptyState
             icon={Search}
             title="This item is no longer available"
-            description="It may have been deactivated by the seller or made unavailable by EMFBAI. Explore other items on EMFBAI."
+            description="It is not visible in Explore. Browse other objects and services on EMFBAI."
             action={
               <Link to="/explore" className="btn btn-primary">
                 Explore items
@@ -128,7 +114,7 @@ export default function ItemDetailPage() {
       return;
     }
     if (isOwner || isAdmin) {
-      showToast('Only buyers can make offers on an item.', 'error');
+      showToast('You cannot make an offer on this item.', 'error');
       return;
     }
     setOfferOpen(true);
@@ -137,7 +123,7 @@ export default function ItemDetailPage() {
   const handleSendOffer = (amount, message) => {
     const result = createOffer({ itemId: item.id, amount, message });
     if (result.ok) {
-      showToast(`Offer of $${amount.toLocaleString('en-US')} sent to ${seller.firstName}.`);
+      showToast(`Offer of ${formatMoney(amount)} sent to ${seller?.firstName || 'the seller'}.`);
       navigate(`/messages/${result.conversationId}`);
     }
     return result;
@@ -150,20 +136,20 @@ export default function ItemDetailPage() {
         <ChevronRight size={14} aria-hidden="true" />
         {category && (
           <>
-            <Link to={`/explore?category=${category.slug}`}>{category.name}</Link>
+            <Link to={`/explore?category=${category.id}`}>{category.name}</Link>
             <ChevronRight size={14} aria-hidden="true" />
           </>
         )}
         <span aria-current="page">{item.title}</span>
       </nav>
 
-      {isPrivilegedViewer && item.status !== 'ACTIVE' && (
+      {isPrivilegedViewer && !isItemPublic(item) && (
         <div className="info-box info-box-inline status-banner">
           <Info size={17} aria-hidden="true" />
           <span>
-            You are viewing this item as {isAdmin ? 'an administrator' : 'the seller'}. Visitors
-            cannot open unavailable items, and only items for sale appear in Explore. Current status:{' '}
-            <StatusBadge value={item.status} />
+            You are viewing this item as {isAdmin ? 'an administrator' : 'the seller'}. It is not
+            visible to the public. Current status: <StatusBadge value={item.status} />
+            {item.adminDisabled && <span className="badge badge-red">Hidden by admin</span>}
           </span>
         </div>
       )}
@@ -171,11 +157,10 @@ export default function ItemDetailPage() {
       <header className="item-header">
         <div className="item-badges">
           <StatusBadge value={item.status} />
+          {item.adminDisabled && <span className="badge badge-red">Hidden by admin</span>}
           <span className="badge badge-gray">{category?.name || 'Uncategorised'}</span>
           <span className="badge badge-gray">{item.type === 'OBJECT' ? 'Object' : 'Service'}</span>
-          {item.type === 'OBJECT' && item.condition && (
-            <StatusBadge value={item.condition} />
-          )}
+          {item.type === 'OBJECT' && item.condition && <StatusBadge value={item.condition} />}
         </div>
         <h1>{item.title}</h1>
         <div className="item-header-meta">
@@ -183,70 +168,18 @@ export default function ItemDetailPage() {
             <Clock size={15} aria-hidden="true" />
             Published {formatDate(item.createdAt)}
           </span>
-          {item.featured && item.status === 'ACTIVE' && (
-            <span className="meta-item featured-flag">Featured item</span>
-          )}
         </div>
       </header>
 
       <div className="item-layout">
-        {/* ------------------------------------------------------------ Gallery */}
-        <section className="item-gallery card" aria-label="Item photos">
-          <div className="gallery-main">
-            <ItemImagePlaceholder
-              slug={category?.slug}
-              appliesTo={item.type}
-              variant="detail"
-              index={activePhoto + 1}
-              total={imageCount}
-            />
-            {imageCount > 1 && (
-              <>
-                <button
-                  type="button"
-                  className="gallery-nav gallery-prev"
-                  onClick={() => setPhotoIndex((activePhoto - 1 + imageCount) % imageCount)}
-                  aria-label="Previous photo placeholder"
-                >
-                  <ChevronLeft size={20} />
-                </button>
-                <button
-                  type="button"
-                  className="gallery-nav gallery-next"
-                  onClick={() => setPhotoIndex((activePhoto + 1) % imageCount)}
-                  aria-label="Next photo placeholder"
-                >
-                  <ChevronRight size={20} />
-                </button>
-              </>
-            )}
-          </div>
-
-          {imageCount > 1 && (
-            <div className="gallery-thumbs" role="tablist" aria-label="Item photo placeholders">
-              {Array.from({ length: imageCount }, (_, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  role="tab"
-                  aria-selected={activePhoto === index}
-                  aria-label={`Show photo placeholder ${index + 1}`}
-                  className={classNames('gallery-thumb', activePhoto === index && 'active')}
-                  onClick={() => setPhotoIndex(index)}
-                >
-                  <ItemImagePlaceholder
-                    slug={category?.slug}
-                    appliesTo={item.type}
-                    variant="thumb"
-                  />
-                  <span>Photo {index + 1}</span>
-                </button>
-              ))}
-            </div>
-          )}
+        <section className="item-gallery card" aria-label="Item photo placeholder">
+          <ItemImagePlaceholder
+            categoryId={category?.id}
+            appliesTo={item.type}
+            variant="detail"
+          />
         </section>
 
-        {/* --------------------------------------------------- Price and actions */}
         <aside className="item-side">
           <section className="card action-card">
             <p className="action-price">{formatPrice(item)}</p>
@@ -256,20 +189,17 @@ export default function ItemDetailPage() {
               </p>
             )}
 
-            {item.status === 'ACTIVE' &&
+            {isItemPublic(item) &&
               (isOwner ? (
                 <div className="owner-box">
-                  <p>
-                    This is your item. Edit its details or change its status from your seller
-                    dashboard.
-                  </p>
+                  <p>Edit the details or change the status from your seller dashboard.</p>
                   <Link to="/seller" className="btn btn-primary btn-block">
                     Open seller dashboard
                   </Link>
                 </div>
               ) : isAdmin ? (
                 <div className="owner-box">
-                  <p>Administrator view. Items are moderated from the admin area.</p>
+                  <p>Administrator view. Hide or restore this item from the admin area.</p>
                   <Link to="/admin/items" className="btn btn-primary btn-block">
                     Open item management
                   </Link>
@@ -287,31 +217,13 @@ export default function ItemDetailPage() {
                 </div>
               ))}
 
-            {item.status === 'SOLD' && (
-              <div className="info-box">
-                This item has been marked as sold and is no longer open for new offers.
-              </div>
-            )}
-
-            {item.status === 'SOLD' && isOwner && (
-              <Link to="/seller" className="btn btn-secondary btn-block">
-                Open seller dashboard
-              </Link>
-            )}
-
-            {item.status === 'SOLD' && isAdmin && (
-              <Link to="/admin/items" className="btn btn-secondary btn-block">
-                Open item management
-              </Link>
-            )}
-
-            {item.status === 'UNAVAILABLE' && isPrivilegedViewer && (
+            {!isItemPublic(item) && isPrivilegedViewer && (
               <div className="owner-box">
                 <p>
-                  {isAdmin
-                    ? 'This item is unavailable and hidden from Explore.'
-                    : item.moderatedAt
-                      ? 'This item was made unavailable by EMFBAI moderation. Contact support if you have questions.'
+                  {item.adminDisabled
+                    ? 'This item is hidden by an administrator. Only an administrator can restore it.'
+                    : item.status === 'SOLD'
+                      ? 'This item has been marked as sold.'
                       : 'This item is unavailable. Reactivate it from your seller dashboard.'}
                 </p>
                 <Link
@@ -326,17 +238,10 @@ export default function ItemDetailPage() {
             <p className="trust-note">
               <Info size={15} aria-hidden="true" />
               <span>
-                EMFBAI does not process payments, organize deliveries or guarantee exchanges. Agree
-                on payment and pickup directly and safely.
+                EMFBAI does not process payments or organize deliveries. Agree on the details
+                directly and safely.
               </span>
             </p>
-
-            {item.status === 'ACTIVE' && !isOwner && !isAdmin && (
-              <Link to={`/report?type=item&id=${item.id}`} className="report-link">
-                <Flag size={14} />
-                Report this item
-              </Link>
-            )}
           </section>
 
           {seller && (
@@ -348,7 +253,7 @@ export default function ItemDetailPage() {
                   <Link to={`/profile/${seller.id}`} className="seller-name">
                     {seller.firstName}
                   </Link>
-                  {seller.role === 'SELLER' && seller.status === 'ACTIVE' ? (
+                  {seller.role === 'SELLER' && !seller.disabled ? (
                     <p className="verified-inline">
                       <BadgeCheck size={15} />
                       Approved seller
@@ -357,20 +262,6 @@ export default function ItemDetailPage() {
                     <p className="muted">EMFBAI member</p>
                   )}
                 </div>
-              </div>
-
-              <div className="seller-rating">
-                {sellerReviews.reviewCount > 0 ? (
-                  <>
-                    <RatingStars value={sellerReviews.averageRating} showValue />
-                    <span className="muted">
-                      Based on {sellerReviews.reviewCount}{' '}
-                      {sellerReviews.reviewCount === 1 ? 'review' : 'reviews'}
-                    </span>
-                  </>
-                ) : (
-                  <span className="muted">No reviews yet</span>
-                )}
               </div>
 
               <dl className="seller-facts">
@@ -387,7 +278,6 @@ export default function ItemDetailPage() {
           )}
         </aside>
 
-        {/* --------------------------------------------------- Description & details */}
         <div className="item-info">
           <section className="card content-card">
             <h2 className="card-section-title">Description</h2>
@@ -434,16 +324,14 @@ export default function ItemDetailPage() {
           {otherItems.length > 0 && seller && (
             <section className="more-from-seller">
               <div className="section-head section-head-sm">
-                <div>
-                  <h2>More from {seller.firstName}</h2>
-                </div>
+                <h2>More from {seller.firstName}</h2>
                 <Link to={`/profile/${seller.id}`} className="text-link">
                   View profile <ChevronRight size={15} />
                 </Link>
               </div>
               <div className="item-grid item-grid-3">
-                {otherItems.map((item) => (
-                  <ItemCard key={item.id} item={item} />
+                {otherItems.map((candidate) => (
+                  <ItemCard key={candidate.id} item={candidate} />
                 ))}
               </div>
             </section>
@@ -455,7 +343,7 @@ export default function ItemDetailPage() {
         <OfferModal
           title="Make an offer"
           contextLabel={`${item.title} — listed at ${formatPrice(item)}`}
-          hint="The seller can accept, reject or send a counter-offer."
+          hint="The seller can accept or reject your offer."
           submitLabel="Send offer"
           onSend={handleSendOffer}
           onClose={() => setOfferOpen(false)}

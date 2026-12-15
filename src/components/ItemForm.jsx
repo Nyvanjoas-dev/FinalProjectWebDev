@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Briefcase, Package } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { CATEGORIES } from '../utils/constants';
 import { classNames } from '../utils/format';
 
 const EMPTY_VALUES = {
@@ -20,17 +20,16 @@ export default function ItemForm({
   onSubmit,
   onCancel,
 }) {
-  const { data } = useApp();
   const [values, setValues] = useState({ ...EMPTY_VALUES, ...(initialValues || {}) });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
 
   const categories = useMemo(
     () =>
-      data.categories.filter(
+      CATEGORIES.filter(
         (category) => category.appliesTo === values.type || category.appliesTo === 'BOTH',
       ),
-    [data.categories, values.type],
+    [values.type],
   );
 
   const isService = values.type === 'SERVICE';
@@ -43,7 +42,7 @@ export default function ItemForm({
         next.priceType = 'FIXED';
         next.condition = 'USED';
         next.price = '';
-        const categoryStillValid = data.categories.some(
+        const categoryStillValid = CATEGORIES.some(
           (category) =>
             category.id === prev.categoryId &&
             (category.appliesTo === value || category.appliesTo === 'BOTH'),

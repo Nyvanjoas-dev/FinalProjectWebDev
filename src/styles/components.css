@@ -234,50 +234,6 @@
   font-weight: 500;
 }
 
-/* ------------------------------------------------------------------ Rating */
-.rating {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.rating-stars {
-  position: relative;
-  display: inline-flex;
-  line-height: 0;
-}
-
-.rating-stars-base,
-.rating-stars-fill {
-  display: inline-flex;
-  gap: 2px;
-}
-
-.rating-stars-base {
-  color: #d8d2c4;
-}
-
-.rating-stars-fill {
-  position: absolute;
-  left: 0;
-  top: 0;
-  overflow: hidden;
-  color: var(--green);
-  white-space: nowrap;
-}
-
-.rating-stars svg {
-  flex-shrink: 0;
-  fill: currentColor;
-  stroke-width: 1.5;
-}
-
-.rating-value {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-
 /* ------------------------------------------------------ Image placeholders */
 .img-placeholder {
   position: relative;
@@ -428,11 +384,6 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-
-.featured-flag {
-  color: var(--green);
-  font-weight: 600;
 }
 
 /* ------------------------------------------------------ Page header & crumbs */
@@ -883,54 +834,6 @@
 .choice-card input:focus-visible + .choice-content {
   outline: 2px solid var(--green);
   outline-offset: 2px;
-}
-
-.rating-fieldset {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.rating-fieldset legend {
-  margin-bottom: 4px;
-  color: var(--ink);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.rating-picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px;
-}
-
-.rating-pick {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: #d0cab9;
-  transition: color var(--transition);
-}
-
-.rating-pick:hover {
-  color: var(--green-dark);
-}
-
-.rating-pick.selected {
-  color: var(--green);
-}
-
-.rating-pick-label {
-  margin-left: 8px;
-  color: var(--text-muted);
-  font-size: 0.8rem;
-  font-weight: 500;
 }
 
 /* --------------------------------------------------- Info boxes & callouts */
@@ -1390,8 +1293,7 @@
 }
 
 .table-user,
-.table-item,
-.table-category {
+.table-item {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1423,8 +1325,7 @@
 }
 
 .table-item-thumb,
-.thread-item-thumb,
-.report-target-thumb {
+.thread-item-thumb {
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 4px;
@@ -1433,18 +1334,6 @@
 .table-item-thumb {
   width: 42px;
   height: 42px;
-}
-
-.table-category-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-muted);
-  color: var(--text-soft);
 }
 
 /* -------------------------------------------------------- Conversation list */

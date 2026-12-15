@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { isItemPublic } from '../utils/marketplace';
 import ItemCard from '../components/ItemCard';
 import EmptyState from '../components/EmptyState';
 
@@ -12,7 +13,7 @@ export default function HomePage() {
   const activeItems = useMemo(
     () =>
       data.items
-        .filter((item) => item.status === 'ACTIVE')
+        .filter(isItemPublic)
         .slice()
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)),
     [data.items],

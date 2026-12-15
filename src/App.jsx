@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -7,33 +7,23 @@ import HomePage from './pages/HomePage';
 import ExplorePage from './pages/ExplorePage';
 import ItemDetailPage from './pages/ItemDetailPage';
 import ProfilePage from './pages/ProfilePage';
+import NotFoundPage from './pages/NotFoundPage';
 
-// Authentication & password recovery
+// Authentication
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
 
-// Buyer & seller pages
+// Buyer and seller pages
 import MessagesPage from './pages/MessagesPage';
-import ConversationPage from './pages/ConversationPage';
-import ContactSupportPage from './pages/ContactSupportPage';
-import ReportPage from './pages/ReportPage';
 import SellerApplicationPage from './pages/SellerApplicationPage';
 import SellerDashboardPage from './pages/SellerDashboardPage';
 import CreateItemPage from './pages/CreateItemPage';
 import EditItemPage from './pages/EditItemPage';
 
 // Admin pages
-import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminSellerApplicationsPage from './pages/AdminSellerApplicationsPage';
 import AdminUsersPage from './pages/AdminUsersPage';
 import AdminItemsPage from './pages/AdminItemsPage';
-import AdminCategoriesPage from './pages/AdminCategoriesPage';
-import AdminReportsPage from './pages/AdminReportsPage';
-import AdminSupportPage from './pages/AdminSupportPage';
-
-import NotFoundPage from './pages/NotFoundPage';
 
 const PARTICIPANTS = ['BUYER', 'SELLER'];
 
@@ -51,8 +41,6 @@ export default function App() {
         {/* Authentication */}
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
-        <Route path="forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="reset-password" element={<ResetPasswordPage />} />
 
         {/* Registered buyers and sellers */}
         <Route
@@ -67,23 +55,7 @@ export default function App() {
           path="messages/:conversationId"
           element={
             <ProtectedRoute roles={PARTICIPANTS}>
-              <ConversationPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="support"
-          element={
-            <ProtectedRoute roles={PARTICIPANTS}>
-              <ContactSupportPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="report"
-          element={
-            <ProtectedRoute roles={PARTICIPANTS}>
-              <ReportPage />
+              <MessagesPage />
             </ProtectedRoute>
           }
         />
@@ -123,14 +95,7 @@ export default function App() {
         />
 
         {/* Administrators only */}
-        <Route
-          path="admin"
-          element={
-            <ProtectedRoute adminOnly>
-              <AdminDashboardPage />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="admin" element={<Navigate to="/admin/seller-applications" replace />} />
         <Route
           path="admin/seller-applications"
           element={
@@ -152,30 +117,6 @@ export default function App() {
           element={
             <ProtectedRoute adminOnly>
               <AdminItemsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="admin/categories"
-          element={
-            <ProtectedRoute adminOnly>
-              <AdminCategoriesPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="admin/reports"
-          element={
-            <ProtectedRoute adminOnly>
-              <AdminReportsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="admin/support"
-          element={
-            <ProtectedRoute adminOnly>
-              <AdminSupportPage />
             </ProtectedRoute>
           }
         />

@@ -35,6 +35,20 @@ export default function ProtectedRoute({ children, roles, sellerOnly = false, ad
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  if (currentUser.disabled) {
+    return (
+      <AccessDenied
+        title="Account disabled"
+        message="This account cannot access EMFBAI pages."
+        actions={
+          <Link to="/" className="btn btn-primary">
+            Back to home
+          </Link>
+        }
+      />
+    );
+  }
+
   if (adminOnly) {
     if (currentUser.role === 'ADMIN') return children;
     return (
@@ -68,8 +82,8 @@ export default function ProtectedRoute({ children, roles, sellerOnly = false, ad
         title="Seller access required"
         message="Only approved sellers can access the seller dashboard and item tools."
         actions={
-          <Link to="/admin" className="btn btn-primary">
-            Open admin dashboard
+          <Link to="/admin/seller-applications" className="btn btn-primary">
+            Open administration
           </Link>
         }
       />
@@ -81,11 +95,11 @@ export default function ProtectedRoute({ children, roles, sellerOnly = false, ad
       return (
         <AccessDenied
           title="Buyer or seller account required"
-          message="Administrator accounts manage the platform from the admin dashboard and do not take part in buying, selling or messaging."
+          message="Administrator accounts manage the platform from the admin area and do not take part in buying, selling or messaging."
           actions={
             <>
-              <Link to="/admin" className="btn btn-primary">
-                Open admin dashboard
+              <Link to="/admin/seller-applications" className="btn btn-primary">
+                Open administration
               </Link>
               <Link to="/explore" className="btn btn-secondary">
                 Browse items

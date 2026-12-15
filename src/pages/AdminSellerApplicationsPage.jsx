@@ -265,8 +265,7 @@ export default function AdminSellerApplicationsPage() {
               <strong>
                 {getUserById(data, rejectTarget.userId)?.firstName} {rejectTarget.lastName}
               </strong>
-              ? Their buyer account stays active — rejecting does not suspend or delete it — and
-              they can correct their details and apply again.
+              ? Their buyer account stays active and they can correct their details and apply again.
             </p>
             <div className="form-group">
               <label htmlFor="reject-note">

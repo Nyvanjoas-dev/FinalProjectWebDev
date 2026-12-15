@@ -2,16 +2,20 @@ import { ApiError, asyncHandler, ok } from '../lib/http.js';
 import { publicUser } from '../lib/serialize.js';
 
 const applicationInclude = {
-  user: { select: { id: true, firstName: true, email: true, role: true, status: true, joinedAt: true } },
+  user: { select: { id: true, firstName: true, email: true, role: true, disabled: true, joinedAt: true } },
   reviewer: { select: { id: true, firstName: true } },
 };
+
+function serializeApplication(application) {
+  return application ? { ...application, user: publicUser(application.user) } : null;
+}
 
 export const getMyApplication = asyncHandler(async (req, res) => {
   const application = await req.app.locals.prisma.sellerApplication.findUnique({
     where: { userId: req.user.id },
     include: applicationInclude,
   });
-  return ok(res, { application: application ? { ...application, user: publicUser(application.user) } : null });
+  return ok(res, { application: serializeApplication(application) });
 });
 
 export const submitApplication = asyncHandler(async (req, res) => {
@@ -28,7 +32,7 @@ export const submitApplication = asyncHandler(async (req, res) => {
     ? await prisma.sellerApplication.update({ where: { id: existing.id }, data, include: applicationInclude })
     : await prisma.sellerApplication.create({ data: { ...data, userId: req.user.id }, include: applicationInclude });
 
-  return ok(res, { application: { ...application, user: publicUser(application.user) }, resubmitted: !!existing }, existing ? 200 : 201);
+  return ok(res, { application: serializeApplication(application), resubmitted: !!existing }, existing ? 200 : 201);
 });
 
 export const listApplications = asyncHandler(async (req, res) => {
@@ -36,9 +40,7 @@ export const listApplications = asyncHandler(async (req, res) => {
     include: applicationInclude,
     orderBy: { submittedAt: 'desc' },
   });
-  return ok(res, {
-    applications: applications.map((application) => ({ ...application, user: publicUser(application.user) })),
-  });
+  return ok(res, { applications: applications.map(serializeApplication) });
 });
 
 export const reviewApplication = asyncHandler(async (req, res) => {
@@ -50,8 +52,8 @@ export const reviewApplication = asyncHandler(async (req, res) => {
     if (application.status !== 'PENDING') throw new ApiError(409, 'This application has already been reviewed.');
 
     const applicant = await tx.user.findUnique({ where: { id: application.userId } });
-    if (req.body.decision === 'APPROVED' && applicant?.status !== 'ACTIVE') {
-      throw new ApiError(409, 'An inactive account cannot be approved as a seller.');
+    if (req.body.decision === 'APPROVED' && (!applicant || applicant.disabled)) {
+      throw new ApiError(409, 'A disabled account cannot be approved as a seller.');
     }
 
     const result = await tx.sellerApplication.update({
@@ -70,5 +72,5 @@ export const reviewApplication = asyncHandler(async (req, res) => {
     return result;
   });
 
-  return ok(res, { application: { ...updated, user: publicUser(updated.user) } });
+  return ok(res, { application: serializeApplication(updated) });
 });

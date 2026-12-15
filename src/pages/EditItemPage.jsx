@@ -60,7 +60,7 @@ export default function EditItemPage() {
     );
   }
 
-  if (item.moderatedAt) {
+  if (item.adminDisabled) {
     return (
       <div className="container page-section">
         {breadcrumb}
@@ -68,7 +68,7 @@ export default function EditItemPage() {
           <EmptyState
             icon={ShieldAlert}
             title="This item cannot be edited"
-            description="This item was made unavailable by EMFBAI moderation. Contact support if you have questions."
+            description="This item is hidden by an administrator. Only an administrator can restore it."
             action={
               <Link to="/seller" className="btn btn-primary">
                 Back to seller dashboard
@@ -88,7 +88,7 @@ export default function EditItemPage() {
           <EmptyState
             icon={ShieldAlert}
             title="This item can no longer be edited"
-            description="Sold items are kept unchanged for existing transactions and reviews. You can publish a new item instead."
+            description="Sold items can no longer be edited. You can publish a new item instead."
             action={
               <Link to="/seller" className="btn btn-primary">
                 Back to seller dashboard

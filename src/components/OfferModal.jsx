@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Modal from './Modal';
 
 /**
- * Used both for a buyer's first offer and for counter-offers from either party.
+ * Simple buyer offer form.
  * `onSubmit(amount, message)` returns { ok, error } from the context action.
  */
 export default function OfferModal({
@@ -98,8 +98,8 @@ export default function OfferModal({
         )}
 
         <p className="form-hint">
-          An offer only becomes an agreement once the other party accepts it. EMFBAI does not
-          collect payments.
+          The seller can accept or reject this offer. Accepting marks the item as sold. EMFBAI does
+          not collect payments.
         </p>
       </form>
     </Modal>

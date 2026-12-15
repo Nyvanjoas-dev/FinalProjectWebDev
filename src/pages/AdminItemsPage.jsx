@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Ban, Eye, Package, RotateCcw, Search } from 'lucide-react';
+import { Eye, EyeOff, Package, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { getCategory, getUserById } from '../utils/marketplace';
 import { formatDate, formatPrice } from '../utils/format';
@@ -12,11 +12,11 @@ import EmptyState from '../components/EmptyState';
 import ConfirmDialog from '../components/ConfirmDialog';
 
 export default function AdminItemsPage() {
-  const { data, removeItem, restoreItem, showToast } = useApp();
+  const { data, setAdminItemStatus, showToast } = useApp();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [typeFilter, setTypeFilter] = useState('ALL');
-  const [confirm, setConfirm] = useState(null); // { type: 'remove' | 'restore', item }
+  const [confirm, setConfirm] = useState(null);
 
   const items = data.items
     .slice()
@@ -39,10 +39,8 @@ export default function AdminItemsPage() {
 
   const handleConfirm = () => {
     if (!confirm) return;
-    const result =
-      confirm.type === 'remove'
-        ? removeItem(confirm.item.id)
-        : restoreItem(confirm.item.id);
+    const hiding = confirm.type === 'hide';
+    const result = setAdminItemStatus(confirm.item.id, hiding);
     const item = confirm.item;
     setConfirm(null);
     if (!result.ok) {
@@ -50,9 +48,9 @@ export default function AdminItemsPage() {
       return;
     }
     showToast(
-      confirm.type === 'remove'
-        ? `“${item.title}” has been removed from the marketplace.`
-        : `“${item.title}” has been restored and is for sale again.`,
+      hiding
+        ? `“${item.title}” is now hidden from the public.`
+        : `“${item.title}” is no longer hidden by an administrator.`,
     );
   };
 
@@ -60,7 +58,7 @@ export default function AdminItemsPage() {
     <div className="container page-section admin-page">
       <PageHeader
         title="Item management"
-        description="Review every advertisement on EMFBAI. Removing an item hides it from the public immediately while keeping it visible to the seller and moderators."
+        description="Review every item. Hiding an item removes it from public pages while keeping its seller status unchanged."
       />
       <AdminTabs />
 
@@ -119,7 +117,7 @@ export default function AdminItemsPage() {
               </thead>
               <tbody>
                 {filtered.map((item) => {
-                  const category = getCategory(data, item.categoryId);
+                  const category = getCategory(item.categoryId);
                   const seller = getUserById(data, item.sellerId);
                   return (
                     <tr key={item.id}>
@@ -127,7 +125,7 @@ export default function AdminItemsPage() {
                         <div className="table-item">
                           <span className="table-item-thumb">
                             <ItemImagePlaceholder
-                              slug={category?.slug}
+                              categoryId={category?.id}
                               appliesTo={item.type}
                               variant="thumb"
                             />
@@ -146,7 +144,10 @@ export default function AdminItemsPage() {
                       <td>{item.type === 'OBJECT' ? 'Object' : 'Service'}</td>
                       <td className="nowrap">{formatPrice(item)}</td>
                       <td>
-                        <StatusBadge value={item.status} />
+                        <div className="table-actions">
+                          <StatusBadge value={item.status} />
+                          {item.adminDisabled && <span className="badge badge-red">Hidden by admin</span>}
+                        </div>
                       </td>
                       <td className="nowrap">{formatDate(item.createdAt)}</td>
                       <td>
@@ -154,23 +155,23 @@ export default function AdminItemsPage() {
                           <Link to={`/items/${item.id}`} className="btn btn-ghost btn-sm">
                             <Eye size={14} /> View
                           </Link>
-                          {item.moderatedAt ? (
+                          {item.adminDisabled ? (
                             <button
                               type="button"
                               className="btn btn-secondary btn-sm"
                               onClick={() => setConfirm({ type: 'restore', item })}
                             >
-                              <RotateCcw size={14} /> Restore
+                              <Eye size={14} /> Restore
                             </button>
-                          ) : item.status !== 'SOLD' ? (
+                          ) : (
                             <button
                               type="button"
                               className="btn btn-ghost btn-sm btn-danger-text"
-                              onClick={() => setConfirm({ type: 'remove', item })}
+                              onClick={() => setConfirm({ type: 'hide', item })}
                             >
-                              <Ban size={14} /> Remove
+                              <EyeOff size={14} /> Hide
                             </button>
-                          ) : null}
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -204,23 +205,22 @@ export default function AdminItemsPage() {
 
       {confirm && (
         <ConfirmDialog
-          title={confirm.type === 'remove' ? 'Remove this item?' : 'Restore this item?'}
+          title={confirm.type === 'hide' ? 'Hide this item?' : 'Restore this item?'}
           message={
-            confirm.type === 'remove' ? (
+            confirm.type === 'hide' ? (
               <>
-                Remove <strong>“{confirm.item.title}”</strong> from EMFBAI? It will be hidden
-                from Explore and marked as <em>Unavailable</em>. The seller will still see it in
-                their dashboard.
+                Hide <strong>“{confirm.item.title}”</strong> from the public? Its seller status stays
+                unchanged, and the seller cannot edit or reactivate it while it is hidden.
               </>
             ) : (
               <>
-                Restore <strong>“{confirm.item.title}”</strong>? It will become active and
-                visible in Explore again.
+                Stop hiding <strong>“{confirm.item.title}”</strong>? It will follow its normal seller
+                status again.
               </>
             )
           }
-          confirmLabel={confirm.type === 'remove' ? 'Remove item' : 'Restore item'}
-          tone={confirm.type === 'remove' ? 'danger' : 'primary'}
+          confirmLabel={confirm.type === 'hide' ? 'Hide item' : 'Restore item'}
+          tone={confirm.type === 'hide' ? 'danger' : 'primary'}
           onConfirm={handleConfirm}
           onCancel={() => setConfirm(null)}
         />

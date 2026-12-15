@@ -10,9 +10,8 @@ import {
 } from '../utils/format';
 
 const BUYER_BENEFITS = [
-  'Message sellers and negotiate offers',
-  'Report items or users to moderators',
-  'Leave reviews after completed exchanges',
+  'Message sellers and send simple offers',
+  'Browse objects and services with search and filters',
   'Apply to become a seller at any time',
 ];
 
