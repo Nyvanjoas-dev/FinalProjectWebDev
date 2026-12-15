@@ -73,7 +73,7 @@ export default function ItemForm({
     return next;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError('');
     const nextErrors = validate();
@@ -82,7 +82,7 @@ export default function ItemForm({
       setFormError('Please fix the highlighted fields before continuing.');
       return;
     }
-    const result = onSubmit({
+    const result = await onSubmit({
       ...values,
       priceType: isService ? values.priceType : 'FIXED',
       condition: isService ? null : values.condition,

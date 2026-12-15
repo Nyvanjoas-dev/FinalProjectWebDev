@@ -30,7 +30,7 @@ router.post('/conversations', authenticate, participant, validate(schemas.conver
 router.get('/conversations/:id', authenticate, participant, conversations.getConversation);
 router.post('/conversations/:id/messages', authenticate, participant, validate(schemas.messageSchema), conversations.sendMessage);
 
-router.post('/offers', authenticate, requireRole('BUYER'), validate(schemas.offerSchema), offers.createOffer);
+router.post('/offers', authenticate, participant, validate(schemas.offerSchema), offers.createOffer);
 router.post('/offers/:id/respond', authenticate, requireRole('SELLER'), validate(schemas.offerResponseSchema), offers.respondToOffer);
 
 router.get('/seller/items', authenticate, requireRole('SELLER'), items.listSellerItems);

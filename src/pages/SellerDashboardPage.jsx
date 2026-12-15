@@ -101,28 +101,28 @@ export default function SellerDashboardPage() {
     setSearchParams(next, { replace: true });
   };
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!confirm) return;
     let result;
     switch (confirm.type) {
       case 'sell':
-        result = setItemStatus(confirm.item.id, 'SOLD');
+        result = await setItemStatus(confirm.item.id, 'SOLD');
         if (result.ok) showToast('Item marked as sold.');
         break;
       case 'deactivate':
-        result = setItemStatus(confirm.item.id, 'UNAVAILABLE');
+        result = await setItemStatus(confirm.item.id, 'UNAVAILABLE');
         if (result.ok) showToast('Item is unavailable and hidden from Explore.');
         break;
       case 'activate':
-        result = setItemStatus(confirm.item.id, 'ACTIVE');
+        result = await setItemStatus(confirm.item.id, 'ACTIVE');
         if (result.ok) showToast('Item is for sale again.');
         break;
       case 'acceptOffer':
-        result = respondToOffer(confirm.offer.id, 'ACCEPT');
+        result = await respondToOffer(confirm.offer.id, 'ACCEPT');
         if (result.ok) showToast('Offer accepted. The item is now marked as sold.');
         break;
       case 'rejectOffer':
-        result = respondToOffer(confirm.offer.id, 'REJECT');
+        result = await respondToOffer(confirm.offer.id, 'REJECT');
         if (result.ok) showToast('Offer rejected.');
         break;
       default:

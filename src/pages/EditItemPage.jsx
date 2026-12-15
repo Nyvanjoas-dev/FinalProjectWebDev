@@ -110,8 +110,8 @@ export default function EditItemPage() {
     condition: item.condition || 'USED',
   };
 
-  const handleSubmit = (values) => {
-    const result = updateItem(item.id, values);
+  const handleSubmit = async (values) => {
+    const result = await updateItem(item.id, values);
     if (result.ok) {
       showToast('Item updated.');
       navigate('/seller', { replace: true });

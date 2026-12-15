@@ -8,8 +8,8 @@ export default function CreateItemPage() {
   const { createItem, showToast } = useApp();
   const navigate = useNavigate();
 
-  const handleSubmit = (values) => {
-    const result = createItem(values);
+  const handleSubmit = async (values) => {
+    const result = await createItem(values);
     if (result.ok) {
       showToast('Item published successfully.');
       navigate('/seller', { replace: true });

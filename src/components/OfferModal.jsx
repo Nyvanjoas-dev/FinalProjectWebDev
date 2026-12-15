@@ -17,7 +17,7 @@ export default function OfferModal({
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
     const value = Number(amount);
@@ -29,7 +29,7 @@ export default function OfferModal({
       setError('The amount is too large.');
       return;
     }
-    const result = onSend(value, message);
+    const result = await onSend(value, message);
     if (result && !result.ok) {
       setError(result.error || 'Something went wrong. Please try again.');
       return;

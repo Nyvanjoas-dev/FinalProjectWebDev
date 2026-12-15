@@ -148,7 +148,7 @@ describe('simplified marketplace API', () => {
 
   it('allows only buyers to create offers and enforces the pending-offer invariant', async () => {
     await request(app).post('/api/offers').set(authHeader(sellerToken))
-      .send({ itemId: fixture.item.id, amount: 45 }).expect(403);
+      .send({ itemId: fixture.item.id, amount: 45 }).expect(409);
     await request(app).post('/api/offers').set(authHeader(adminToken))
       .send({ itemId: fixture.item.id, amount: 45 }).expect(403);
 

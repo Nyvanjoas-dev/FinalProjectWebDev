@@ -66,7 +66,7 @@ export default function SellerApplicationPage() {
   const showForm =
     !isApprovedSeller && (!application || (application.status === 'REJECTED' && reapplying));
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError('');
     const next = {};
@@ -79,7 +79,7 @@ export default function SellerApplicationPage() {
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    const result = submitSellerApplication(values);
+    const result = await submitSellerApplication(values);
     if (!result.ok) {
       setFormError(result.error);
       return;

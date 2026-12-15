@@ -46,9 +46,9 @@ export default function AdminSellerApplicationsPage() {
 
   const visible = applications.filter((item) => filter === 'ALL' || item.status === filter);
 
-  const handleApprove = () => {
+  const handleApprove = async () => {
     if (!approveTarget) return;
-    const result = reviewSellerApplication(approveTarget.id, 'APPROVED');
+    const result = await reviewSellerApplication(approveTarget.id, 'APPROVED');
     setApproveTarget(null);
     if (!result.ok) {
       showToast(result.error, 'error');
@@ -63,10 +63,10 @@ export default function AdminSellerApplicationsPage() {
     setRejectError('');
   };
 
-  const handleRejectSubmit = (event) => {
+  const handleRejectSubmit = async (event) => {
     event.preventDefault();
     if (!rejectTarget) return;
-    const result = reviewSellerApplication(rejectTarget.id, 'REJECTED', rejectNote);
+    const result = await reviewSellerApplication(rejectTarget.id, 'REJECTED', rejectNote);
     if (!result.ok) {
       setRejectError(result.error);
       return;

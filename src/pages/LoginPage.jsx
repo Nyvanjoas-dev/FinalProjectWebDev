@@ -31,14 +31,14 @@ export default function LoginPage() {
     return next;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError('');
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    const result = login(email, password);
+    const result = await login(email, password);
     if (!result.ok) {
       setFormError(result.error);
       return;

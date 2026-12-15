@@ -116,7 +116,7 @@ export default function MessagesPage() {
   }, [data.messages, data.offers, conversation]);
 
   useEffect(() => {
-    if (isParticipant) markConversationRead(conversationId);
+    if (isParticipant) void markConversationRead(conversationId);
     // markConversationRead is intentionally omitted because it changes with each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId, isParticipant, currentUser.id]);
@@ -131,10 +131,10 @@ export default function MessagesPage() {
       candidate.buyerId === currentUser.id || candidate.sellerId === currentUser.id,
   );
 
-  const handleSend = (event) => {
+  const handleSend = async (event) => {
     event.preventDefault();
     if (!draft.trim()) return;
-    const result = sendMessage(conversation.id, draft);
+    const result = await sendMessage(conversation.id, draft);
     if (!result.ok) {
       showToast(result.error, 'error');
       return;
@@ -142,8 +142,8 @@ export default function MessagesPage() {
     setDraft('');
   };
 
-  const handleReject = (offer) => {
-    const result = respondToOffer(offer.id, 'REJECT');
+  const handleReject = async (offer) => {
+    const result = await respondToOffer(offer.id, 'REJECT');
     if (!result.ok) {
       showToast(result.error, 'error');
       return;
@@ -151,9 +151,9 @@ export default function MessagesPage() {
     showToast('Offer rejected.');
   };
 
-  const handleConfirmAccept = () => {
+  const handleConfirmAccept = async () => {
     if (!acceptOffer) return;
-    const result = respondToOffer(acceptOffer.id, 'ACCEPT');
+    const result = await respondToOffer(acceptOffer.id, 'ACCEPT');
     setAcceptOffer(null);
     if (!result.ok) {
       showToast(result.error, 'error');
@@ -162,8 +162,8 @@ export default function MessagesPage() {
     showToast('Offer accepted. The item is now marked as sold.');
   };
 
-  const handleNewOfferSend = (amount, message) => {
-    const result = createOffer({ itemId: item.id, amount, message });
+  const handleNewOfferSend = async (amount, message) => {
+    const result = await createOffer({ itemId: item.id, amount, message });
     if (result.ok) showToast('Offer sent.');
     return result;
   };

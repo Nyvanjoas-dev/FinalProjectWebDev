@@ -95,12 +95,12 @@ export default function ItemDetailPage() {
     navigate('/login', { state: { from: location } });
   };
 
-  const handleContact = () => {
+  const handleContact = async () => {
     if (!currentUser) {
       redirectToLogin();
       return;
     }
-    const result = getOrCreateConversation(item.id);
+    const result = await getOrCreateConversation(item.id);
     if (!result.ok) {
       showToast(result.error, 'error');
       return;
@@ -120,8 +120,8 @@ export default function ItemDetailPage() {
     setOfferOpen(true);
   };
 
-  const handleSendOffer = (amount, message) => {
-    const result = createOffer({ itemId: item.id, amount, message });
+  const handleSendOffer = async (amount, message) => {
+    const result = await createOffer({ itemId: item.id, amount, message });
     if (result.ok) {
       showToast(`Offer of ${formatMoney(amount)} sent to ${seller?.firstName || 'the seller'}.`);
       navigate(`/messages/${result.conversationId}`);

@@ -37,10 +37,10 @@ export default function AdminItemsPage() {
     return true;
   });
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!confirm) return;
     const hiding = confirm.type === 'hide';
-    const result = setAdminItemStatus(confirm.item.id, hiding);
+    const result = await setAdminItemStatus(confirm.item.id, hiding);
     const item = confirm.item;
     setConfirm(null);
     if (!result.ok) {

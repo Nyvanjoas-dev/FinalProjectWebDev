@@ -48,7 +48,7 @@ export default function RegisterPage() {
     return next;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError('');
     const nextErrors = validate();
@@ -56,7 +56,7 @@ export default function RegisterPage() {
     if (Object.keys(nextErrors).length > 0) return;
 
     // Public registration always creates a BUYER account — never an admin or seller.
-    const result = register({ firstName, email, password });
+    const result = await register({ firstName, email, password });
     if (!result.ok) {
       setFormError(result.error);
       return;

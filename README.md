@@ -24,7 +24,17 @@ Categories are static: Literature, Technology, Services, Furniture and Others.
 - Oswald and Montserrat fonts
 - Express and PostgreSQL with Prisma for the API
 
-The browser version keeps its data locally in React state. The backend API is available in `server/` with its own setup and deployment instructions. The frontend is not connected to the API yet.
+By default the browser version keeps its data locally in React state. The backend API is available in `server/` with its own setup and deployment instructions.
+
+## Connect the frontend to the API
+
+The frontend uses its local demo data unless `VITE_API_URL` is set at build time. To use the deployed API, add this environment variable to the static site on Render and rebuild:
+
+```text
+VITE_API_URL=https://your-api.onrender.com/api
+```
+
+Use the exact URL, without a trailing slash. The API must also set `CLIENT_URL` to the frontend origin, otherwise the browser blocks the requests. For a full demo with items and accounts, seed the API database from the Render shell.
 
 ## Run locally
 

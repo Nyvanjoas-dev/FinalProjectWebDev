@@ -86,10 +86,10 @@ export default function Navbar() {
     navigate(keyword ? `/explore?q=${encodeURIComponent(keyword)}` : '/explore');
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setMenuOpen(false);
     setProfileOpen(false);
-    logout();
+    await logout();
     navigate('/');
     showToast('You have been logged out.');
   };

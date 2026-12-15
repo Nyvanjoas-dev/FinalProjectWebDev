@@ -1,18 +1,64 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { createInitialData } from '../data/initialData';
 import { CATEGORIES } from '../utils/constants';
 import { isMarketplaceParticipant } from '../utils/marketplace';
+import { api, clearToken, getToken, isApiMode, setToken } from '../lib/api';
 
 // ============================================================================
 // EMFBAI — application state and actions
 // ----------------------------------------------------------------------------
 // Keeps the application data in React state and exposes the actions used by the UI.
+// By default everything is local demo data. When VITE_API_URL is configured the
+// same actions talk to the Express/Prisma API and rebuild the local state from it.
 // ============================================================================
 
 const AppContext = createContext(null);
 
 const nowIso = () => new Date().toISOString();
 const fail = (error) => ({ ok: false, error });
+
+const emptyData = () => ({
+  users: [],
+  sellerApplications: [],
+  items: [],
+  conversations: [],
+  messages: [],
+  offers: [],
+});
+
+/** Merge two collections by id, keeping the last value for duplicates. */
+function upsertById(existing, incoming) {
+  const byId = new Map(existing.map((entry) => [entry.id, entry]));
+  incoming.forEach((entry) => {
+    if (entry && entry.id) byId.set(entry.id, entry);
+  });
+  return [...byId.values()];
+}
+
+// The API never returns a password. An empty placeholder keeps the shape of the
+// demo user objects consistent; it is never used for authentication.
+const normalizeUser = (user) => (user ? { ...user, password: '' } : null);
+const normalizeItem = (item) => ({
+  ...item,
+  price: item.price == null ? null : Number(item.price),
+  adminDisabled: !!item.adminDisabled,
+});
+const normalizeMessage = (message) => ({
+  ...message,
+  readBy: Array.isArray(message.readBy) ? message.readBy : [],
+});
+const normalizeOffer = (offer) => ({
+  ...offer,
+  amount: offer.amount == null ? null : Number(offer.amount),
+});
 
 let idCounter = 0;
 function makeId(prefix) {
@@ -70,9 +116,10 @@ function prepareItemFields(values) {
 }
 
 export function AppProvider({ children }) {
-  const [data, setData] = useState(createInitialData);
+  const [data, setData] = useState(() => (isApiMode ? emptyData() : createInitialData()));
   const [currentUserId, setCurrentUserId] = useState(null);
   const [toast, setToast] = useState(null);
+  const bootedRef = useRef(false);
 
   const currentUser = useMemo(
     () => data.users.find((user) => user.id === currentUserId) || null,
@@ -91,10 +138,157 @@ export function AppProvider({ children }) {
     return null;
   };
 
+  /** Rebuild the local collections from the API. `activeUser` avoids stale data after login. */
+  const refresh = useCallback(
+    async (activeUser) => {
+      if (!isApiMode) return;
+      const user = activeUser === undefined ? currentUser : activeUser;
+
+      try {
+        const next = emptyData();
+        const addUser = (candidate) => {
+          if (candidate && candidate.id) next.users = upsertById(next.users, [normalizeUser(candidate)]);
+        };
+
+        const itemsResult = await api.get('/items?pageSize=48');
+        next.items = upsertById([], (itemsResult.items || []).map(normalizeItem));
+
+        if (user) {
+          addUser(user);
+
+          // Conversations and seller applications are participant routes; admins
+          // manage the marketplace through the /admin endpoints instead.
+          if (user.role !== 'ADMIN') {
+            const conversationsResult = await api.get('/conversations');
+            next.conversations = upsertById(
+              [],
+              (conversationsResult.conversations || []).map((conversation) => ({ ...conversation })),
+            );
+
+            await Promise.all(
+              next.conversations.map(async (conversation) => {
+                addUser(conversation.buyer);
+                addUser(conversation.seller);
+                addUser(conversation.item?.seller);
+                if (conversation.item) {
+                  next.items = upsertById(next.items, [normalizeItem(conversation.item)]);
+                }
+
+                // GET /conversations/:id also marks the thread as read on the server.
+                const detail = await api.get(`/conversations/${conversation.id}`);
+                const detailConversation = detail.conversation;
+                if (detailConversation) {
+                  next.conversations = upsertById(next.conversations, [
+                    { ...conversation, ...detailConversation },
+                  ]);
+                  addUser(detailConversation.buyer);
+                  addUser(detailConversation.seller);
+                  if (detailConversation.item) {
+                    next.items = upsertById(next.items, [normalizeItem(detailConversation.item)]);
+                    addUser(detailConversation.item.seller);
+                  }
+                }
+
+                // API offers only carry a conversationId; restore the ids used by the UI.
+                const offers = (detail.offers || []).map((offer) =>
+                  normalizeOffer({
+                    ...offer,
+                    itemId: conversation.itemId,
+                    buyerId: conversation.buyerId,
+                    sellerId: conversation.sellerId,
+                  }),
+                );
+                next.messages = upsertById(next.messages, (detail.messages || []).map(normalizeMessage));
+                next.offers = upsertById(next.offers, offers);
+              }),
+            );
+
+            const applicationResult = await api.get('/seller-application/me');
+            if (applicationResult.application) {
+              next.sellerApplications = upsertById(next.sellerApplications, [
+                applicationResult.application,
+              ]);
+              addUser(applicationResult.application.user);
+            }
+          }
+
+          if (user.role === 'SELLER') {
+            const sellerResult = await api.get('/seller/items');
+            (sellerResult.items || []).forEach((item) => {
+              next.items = upsertById(next.items, [normalizeItem(item)]);
+              addUser(item.seller);
+            });
+          }
+
+          if (user.role === 'ADMIN') {
+            const [usersResult, itemsResultAdmin, applicationsResult] = await Promise.all([
+              api.get('/admin/users'),
+              api.get('/admin/items'),
+              api.get('/admin/seller-applications'),
+            ]);
+            next.users = upsertById(next.users, (usersResult.users || []).map(normalizeUser));
+            next.items = upsertById(next.items, (itemsResultAdmin.items || []).map(normalizeItem));
+            next.sellerApplications = upsertById(
+              next.sellerApplications,
+              (applicationsResult.applications || []).map((application) => application),
+            );
+            (usersResult.users || []).forEach((listedUser) => {
+              if (listedUser.application) {
+                next.sellerApplications = upsertById(next.sellerApplications, [listedUser.application]);
+              }
+            });
+          }
+        }
+
+        setData(next);
+      } catch (error) {
+        if (error && (error.status === 401 || error.status === 403)) {
+          clearToken();
+          setCurrentUserId(null);
+          setData(emptyData());
+        }
+        // Other errors leave the previous data in place so the UI stays usable.
+      }
+    },
+    [currentUser],
+  );
+
+  // Restore the session once on mount. The ref prevents a double run in StrictMode.
+  useEffect(() => {
+    if (!isApiMode || bootedRef.current) return;
+    bootedRef.current = true;
+    (async () => {
+      let user = null;
+      if (getToken()) {
+        try {
+          const result = await api.get('/auth/me');
+          user = normalizeUser(result.user);
+          setCurrentUserId(user.id);
+        } catch {
+          clearToken();
+        }
+      }
+      await refresh(user);
+    })();
+  }, [refresh]);
+
   // --------------------------------------------------------------------------
   // AUTHENTICATION
   // --------------------------------------------------------------------------
-  const login = (email, password) => {
+  const login = async (email, password) => {
+    if (isApiMode) {
+      try {
+        const result = await api.post('/auth/login', { email, password });
+        const user = normalizeUser(result.user);
+        setToken(result.token);
+        setCurrentUserId(user.id);
+        await refresh(user);
+        return { ok: true, user };
+      } catch (error) {
+        return fail(error.message);
+      }
+    }
+
     const normalizedEmail = email.trim().toLowerCase();
     const user = data.users.find((item) => item.email.toLowerCase() === normalizedEmail);
     if (!user) return fail('No account was found with this email address.');
@@ -104,9 +298,31 @@ export function AppProvider({ children }) {
     return { ok: true, user };
   };
 
-  const logout = () => setCurrentUserId(null);
+  const logout = async () => {
+    if (isApiMode) {
+      clearToken();
+      setCurrentUserId(null);
+      setData(emptyData());
+    } else {
+      setCurrentUserId(null);
+    }
+    return { ok: true };
+  };
 
-  const register = ({ firstName, email, password }) => {
+  const register = async ({ firstName, email, password }) => {
+    if (isApiMode) {
+      try {
+        const result = await api.post('/auth/register', { firstName, email, password });
+        const user = normalizeUser(result.user);
+        setToken(result.token);
+        setCurrentUserId(user.id);
+        await refresh(user);
+        return { ok: true, user };
+      } catch (error) {
+        return fail(error.message);
+      }
+    }
+
     const name = firstName.trim();
     const normalizedEmail = email.trim().toLowerCase();
     if (!name) return fail('First name is required.');
@@ -135,12 +351,22 @@ export function AppProvider({ children }) {
   // --------------------------------------------------------------------------
   // ITEMS
   // --------------------------------------------------------------------------
-  const createItem = (values) => {
+  const createItem = async (values) => {
     if (!currentUser || currentUser.role !== 'SELLER' || currentUser.disabled) {
       return fail('Only approved sellers can publish items.');
     }
     const prepared = prepareItemFields(values);
     if (prepared.error) return fail(prepared.error);
+
+    if (isApiMode) {
+      try {
+        const result = await api.post('/seller/items', prepared.fields);
+        await refresh();
+        return { ok: true, item: normalizeItem(result.item) };
+      } catch (error) {
+        return fail(error.message);
+      }
+    }
 
     const item = {
       id: makeId('l'),
@@ -154,7 +380,7 @@ export function AppProvider({ children }) {
     return { ok: true, item };
   };
 
-  const updateItem = (itemId, values) => {
+  const updateItem = async (itemId, values) => {
     const item = data.items.find((candidate) => candidate.id === itemId);
     if (!item) return fail('Item not found.');
     if (!currentUser || currentUser.role !== 'SELLER' || currentUser.disabled || item.sellerId !== currentUser.id) {
@@ -166,6 +392,16 @@ export function AppProvider({ children }) {
     const prepared = prepareItemFields(values);
     if (prepared.error) return fail(prepared.error);
 
+    if (isApiMode) {
+      try {
+        const result = await api.patch(`/seller/items/${itemId}`, prepared.fields);
+        await refresh();
+        return { ok: true, item: normalizeItem(result.item) };
+      } catch (error) {
+        return fail(error.message);
+      }
+    }
+
     setData((prev) => ({
       ...prev,
       items: prev.items.map((candidate) =>
@@ -176,7 +412,7 @@ export function AppProvider({ children }) {
   };
 
   /** Seller status changes: ACTIVE -> UNAVAILABLE | SOLD, UNAVAILABLE -> ACTIVE. */
-  const setItemStatus = (itemId, status) => {
+  const setItemStatus = async (itemId, status) => {
     const item = data.items.find((candidate) => candidate.id === itemId);
     if (!item) return fail('Item not found.');
     if (!currentUser || currentUser.role !== 'SELLER' || currentUser.disabled || item.sellerId !== currentUser.id) {
@@ -196,6 +432,16 @@ export function AppProvider({ children }) {
       return fail('This status change is not allowed.');
     }
 
+    if (isApiMode) {
+      try {
+        await api.patch(`/seller/items/${itemId}/status`, { status });
+        await refresh();
+        return { ok: true };
+      } catch (error) {
+        return fail(error.message);
+      }
+    }
+
     setData((prev) => ({
       ...prev,
       items: prev.items.map((candidate) =>
@@ -209,7 +455,7 @@ export function AppProvider({ children }) {
   // MESSAGING
   // --------------------------------------------------------------------------
   /** Returns the existing conversation for (item, buyer) or creates a new one. */
-  const getOrCreateConversation = (itemId) => {
+  const getOrCreateConversation = async (itemId) => {
     if (!isMarketplaceParticipant(currentUser)) {
       return fail('Only registered buyers and sellers can contact sellers.');
     }
@@ -218,6 +464,16 @@ export function AppProvider({ children }) {
     if (item.sellerId === currentUser.id) return fail('This is your own item.');
     if (item.status !== 'ACTIVE' || item.adminDisabled) {
       return fail('This item is no longer available.');
+    }
+
+    if (isApiMode) {
+      try {
+        const result = await api.post('/conversations', { itemId });
+        await refresh();
+        return { ok: true, conversationId: result.conversationId };
+      } catch (error) {
+        return fail(error.message);
+      }
     }
 
     const existing = data.conversations.find(
@@ -239,7 +495,7 @@ export function AppProvider({ children }) {
     return { ok: true, conversationId: conversation.id };
   };
 
-  const sendMessage = (conversationId, text) => {
+  const sendMessage = async (conversationId, text) => {
     if (!isMarketplaceParticipant(currentUser)) {
       return fail('Only registered buyers and sellers can send messages.');
     }
@@ -249,6 +505,16 @@ export function AppProvider({ children }) {
     if (!conversation) return fail('Conversation not found.');
     if (![conversation.buyerId, conversation.sellerId].includes(currentUser.id)) {
       return fail('You are not part of this conversation.');
+    }
+
+    if (isApiMode) {
+      try {
+        const result = await api.post(`/conversations/${conversationId}/messages`, { text: trimmed });
+        await refresh();
+        return { ok: true, message: result.message };
+      } catch (error) {
+        return fail(error.message);
+      }
     }
 
     const timestamp = nowIso();
@@ -270,8 +536,19 @@ export function AppProvider({ children }) {
     return { ok: true, message };
   };
 
-  const markConversationRead = (conversationId) => {
-    if (!isMarketplaceParticipant(currentUser)) return;
+  const markConversationRead = async (conversationId) => {
+    if (!isMarketplaceParticipant(currentUser)) return { ok: true };
+
+    if (isApiMode) {
+      try {
+        await api.get(`/conversations/${conversationId}`);
+        await refresh();
+      } catch {
+        // Reading a thread is best-effort; never block the UI on it.
+      }
+      return { ok: true };
+    }
+
     const userId = currentUser.id;
     setData((prev) => {
       const conversation = prev.conversations.find((candidate) => candidate.id === conversationId);
@@ -296,12 +573,13 @@ export function AppProvider({ children }) {
         ),
       };
     });
+    return { ok: true };
   };
 
   // --------------------------------------------------------------------------
   // OFFERS
   // --------------------------------------------------------------------------
-  const createOffer = ({ itemId, amount, message }) => {
+  const createOffer = async ({ itemId, amount, message }) => {
     if (!isMarketplaceParticipant(currentUser)) {
       return fail('Only registered buyers and sellers can make offers.');
     }
@@ -317,6 +595,16 @@ export function AppProvider({ children }) {
       return fail('Enter an offer amount greater than zero.');
     }
     if (value > 1000000) return fail('The offer amount is too large.');
+
+    if (isApiMode) {
+      try {
+        const result = await api.post('/offers', { itemId, amount: value, message: (message || '').trim() });
+        await refresh();
+        return { ok: true, conversationId: result.conversationId, offer: normalizeOffer(result.offer) };
+      } catch (error) {
+        return fail(error.message);
+      }
+    }
 
     const timestamp = nowIso();
     let conversation = data.conversations.find(
@@ -367,7 +655,7 @@ export function AppProvider({ children }) {
   };
 
   /** Only the seller can accept or reject a pending buyer offer. */
-  const respondToOffer = (offerId, action) => {
+  const respondToOffer = async (offerId, action) => {
     if (!isMarketplaceParticipant(currentUser)) {
       return fail('Only registered buyers and sellers can respond to offers.');
     }
@@ -379,6 +667,16 @@ export function AppProvider({ children }) {
 
     const item = data.items.find((candidate) => candidate.id === offer.itemId);
     if (!item) return fail('Item not found.');
+
+    if (isApiMode) {
+      try {
+        await api.post(`/offers/${offerId}/respond`, { action });
+        await refresh();
+        return { ok: true };
+      } catch (error) {
+        return fail(error.message);
+      }
+    }
 
     if (action === 'ACCEPT') {
       if (item.status !== 'ACTIVE' || item.adminDisabled) {
@@ -413,7 +711,9 @@ export function AppProvider({ children }) {
         candidate.id === offer.id ? { ...candidate, status: 'REJECTED' } : candidate,
       ),
       conversations: prev.conversations.map((candidate) =>
-        candidate.id === offer.conversationId ? { ...candidate, lastActivityAt: timestamp } : candidate,
+        candidate.id === offer.conversationId
+          ? { ...candidate, lastActivityAt: timestamp }
+          : candidate,
       ),
     }));
     return { ok: true };
@@ -422,7 +722,7 @@ export function AppProvider({ children }) {
   // --------------------------------------------------------------------------
   // SELLER APPLICATIONS
   // --------------------------------------------------------------------------
-  const submitSellerApplication = (values) => {
+  const submitSellerApplication = async (values) => {
     if (!currentUser || currentUser.disabled) {
       return fail('Only active accounts can submit a seller application.');
     }
@@ -431,6 +731,21 @@ export function AppProvider({ children }) {
     }
     if (currentUser.role === 'SELLER') {
       return fail('Your account is already an approved seller.');
+    }
+
+    if (isApiMode) {
+      try {
+        const result = await api.post('/seller-applications', {
+          lastName: (values.lastName || '').trim(),
+          identityNumber: (values.identityNumber || '').trim(),
+          city: values.city || '',
+          neighborhood: (values.neighborhood || '').trim(),
+        });
+        await refresh();
+        return { ok: true, resubmitted: !!result.resubmitted };
+      } catch (error) {
+        return fail(error.message);
+      }
     }
 
     const lastName = (values.lastName || '').trim();
@@ -495,13 +810,26 @@ export function AppProvider({ children }) {
     return { ok: true };
   };
 
-  const reviewSellerApplication = (applicationId, decision, note = '') => {
+  const reviewSellerApplication = async (applicationId, decision, note = '') => {
     const error = adminError();
     if (error) return fail(error);
     const application = data.sellerApplications.find((item) => item.id === applicationId);
     if (!application) return fail('Application not found.');
     if (application.status !== 'PENDING') return fail('This application has already been reviewed.');
     if (!['APPROVED', 'REJECTED'].includes(decision)) return fail('Invalid decision.');
+
+    if (isApiMode) {
+      try {
+        await api.post(`/admin/seller-applications/${applicationId}/review`, {
+          decision,
+          note: (note || '').trim(),
+        });
+        await refresh();
+        return { ok: true };
+      } catch (error) {
+        return fail(error.message);
+      }
+    }
 
     const applicant = data.users.find((user) => user.id === application.userId);
     if (decision === 'APPROVED' && (!applicant || applicant.disabled)) {
@@ -535,7 +863,7 @@ export function AppProvider({ children }) {
   // --------------------------------------------------------------------------
   // BASIC ADMINISTRATION
   // --------------------------------------------------------------------------
-  const setUserDisabled = (userId, disabled) => {
+  const setUserDisabled = async (userId, disabled) => {
     const error = adminError();
     if (error) return fail(error);
     const user = data.users.find((candidate) => candidate.id === userId);
@@ -545,6 +873,17 @@ export function AppProvider({ children }) {
     if (user.disabled === nextDisabled) {
       return fail(nextDisabled ? 'This account is already disabled.' : 'This account is already enabled.');
     }
+
+    if (isApiMode) {
+      try {
+        await api.patch(`/admin/users/${userId}/status`, { disabled: nextDisabled });
+        await refresh();
+        return { ok: true };
+      } catch (error) {
+        return fail(error.message);
+      }
+    }
+
     setData((prev) => ({
       ...prev,
       users: prev.users.map((candidate) =>
@@ -554,7 +893,7 @@ export function AppProvider({ children }) {
     return { ok: true };
   };
 
-  const setAdminItemStatus = (itemId, adminDisabled) => {
+  const setAdminItemStatus = async (itemId, adminDisabled) => {
     const error = adminError();
     if (error) return fail(error);
     const item = data.items.find((candidate) => candidate.id === itemId);
@@ -563,6 +902,17 @@ export function AppProvider({ children }) {
     if (item.adminDisabled === nextDisabled) {
       return fail(nextDisabled ? 'This item is already hidden.' : 'This item is already visible.');
     }
+
+    if (isApiMode) {
+      try {
+        await api.patch(`/admin/items/${itemId}/status`, { adminDisabled: nextDisabled });
+        await refresh();
+        return { ok: true };
+      } catch (error) {
+        return fail(error.message);
+      }
+    }
+
     setData((prev) => ({
       ...prev,
       items: prev.items.map((candidate) =>

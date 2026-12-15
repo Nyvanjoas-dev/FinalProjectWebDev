@@ -53,10 +53,10 @@ export default function AdminUsersPage() {
     return true;
   });
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!confirm) return;
     const { type, user } = confirm;
-    const result = setUserDisabled(user.id, type === 'disable');
+    const result = await setUserDisabled(user.id, type === 'disable');
     setConfirm(null);
     if (!result.ok) {
       showToast(result.error, 'error');
